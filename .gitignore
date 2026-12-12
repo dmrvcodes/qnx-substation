@@ -27,6 +27,7 @@ __pycache__/
 # Results that are produced on the stand and can be regenerated
 results/raw/
 eval/data/
+.venv/
 
 # OS / editor
 .DS_Store

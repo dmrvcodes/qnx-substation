@@ -21,3 +21,9 @@ The closed-loop feeder-model field day is **simulation evidence**. It is not a h
 ## PROTECT-90 sealed split
 
 Only `hv_double_line_90kv_labels.csv` was downloaded before the split; its MD5 matched the Zenodo record (`5f015330f77ed53b76bd5db26e83c48d`). [`protect90_manifest.py`](protect90_manifest.py) extracted `sample_id` and `sc_type`, without opening any waveforms. [`split.json`](split.json) fixes 2,704 tuning IDs and 6,318 holdout IDs, stratified by `sc_type`. Its SHA-256 is `29a4e55cce3acfacef6a38dcbd58e9506bfe4e0e09386dae6fb2152cd9cf54fb`. The waveform archive must only be accessed after this split is committed.
+
+## Predeclared replay protocol
+
+The observed circuit is `Bus_1_Line_01_02A`, using its three phase-current columns. Each 6.4 kHz episode is linearly resampled to 4 kHz and fed to the production protection core with `relay_config_default()`. Auto-reclose and breaker-failure are disabled because the replay is open loop; the breaker position stays closed. No settings are selected from held-out results. The first trip is compared to the metadata event onset and end; counts are reported for `detected`, `pre_event`, `late`, and `missed`. The dataset contains fault simulations, so this protocol cannot estimate a false-trip rate on normal events. The 90 kV network is outside the 20 kV design point of the default settings; report that domain mismatch with the result.
+
+The ZIP contains pandas pickle files, so run [`run_protect90.py`](run_protect90.py) in an OS sandbox with no network access when using a local archive. The script restricts globals loaded by pickle to pandas/numpy and selected builtins, and verifies the ZIP against Zenodo's MD5 before replay. Requirements are pinned in [`requirements.txt`](requirements.txt). Build `replay_core` with CMake, or compile it with the core sources. The holdout runner refuses partial runs and refuses to overwrite a result file.

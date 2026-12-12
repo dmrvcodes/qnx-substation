@@ -54,6 +54,8 @@ add_subdirectory(relay/core)
 
 if(RELAY_BUILD_TOOLS)
     add_subdirectory(bench/field_day)
+    add_executable(replay_core eval/replay_core.c)
+    target_link_libraries(replay_core PRIVATE relay_core relay_warnings)
 endif()
 
 if(RELAY_BUILD_PROTD)
