@@ -38,6 +38,6 @@ Not done yet:
 - Messages across the process bus between two machines (needs `mu-qnx`); the `/pb` test above stays inside `relay-qnx`.
 - Timing: the 3 ms trip budget is measured on the relay program, not on the examples.
 - **BPF device path.** `hal/ethernet/bsd/ethernet_bsd.c` opens `/dev/bpf0`, `/dev/bpf1`, and so on. On QNX `io-sock` provides one `/dev/bpf` (and `/pb/dev/bpf` for the second stack of the stand). Needed for layer 2 GOOSE and Sampled Values on real hardware; not used by the stand, because an AWS VPC carries only IP traffic, which is why the relay uses R-GOOSE and R-SV (UDP).
-- The pull request upstream.
+- The four commits are published on the [QNX port branch](https://github.com/dmrvcodes/libiec61850/tree/qnx-8-port). The upstream PR is pending account permissions.
 
 `SOCK=/pb` selects the second `io-sock` instance for a program; the sockets API honors it without changes in this code. R-GOOSE and R-SV are marked beta upstream.

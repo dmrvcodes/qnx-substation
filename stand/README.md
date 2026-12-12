@@ -123,6 +123,8 @@ The script can be run again safely: with `~/qnx800` already filled it skips the 
 
 ### Linux baseline
 
+Build on `ws` with `./relay/build.sh linux`. This uses `aarch64-linux-gnu-gcc` and writes ARM binaries under `~/build/relay-linux-aarch64/`. A native build on the x86_64 `ws` host cannot run on `relay-linux`.
+
 ```bash
 ./stand/stand.sh linux-up     # about 10 hours of baseline runs are planned
 ./stand/stand.sh stop linux   # keep it stopped between runs; it is not in the power schedule

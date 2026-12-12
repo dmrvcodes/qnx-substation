@@ -21,6 +21,8 @@ cmake-build-*/
 out/
 compile_commands.json
 .cache/
+__pycache__/
+*.pyc
 
 # Results that are produced on the stand and can be regenerated
 results/raw/
