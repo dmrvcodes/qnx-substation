@@ -16,7 +16,8 @@ The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,0
 | AWS stand: QNX OS 8.0 on Graviton | `ws`, `relay-qnx` and `mu-qnx` deployed; station and process buses run through separate `io-sock` instances, see [stand](stand/README.md) |
 | Port of libiec61850 to QNX 8.0, R-SV and R-GOOSE | builds and exchanges messages on QNX; four commits are published in the [fork branch](https://github.com/dmrvcodes/libiec61850/tree/qnx-8-port), see [port](port/README.md) |
 | `protd` and `mu_sim` on separate QNX hosts | working over the process bus; a 30,000-fault verification run measured 30,000 trips and no misses, see [bench](bench/README.md) |
-| `mmsd`, field-day model and held-out fault recordings | planned; see [eval](eval/README.md) for the metadata-only split protocol |
+| Field-day model | 20 closed-loop core scenarios pass on a host; see [field-day report](results/field-day/REPORT.md) and [method](bench/field_day/README.md) |
+| `mmsd` and held-out fault recordings | planned; see [eval](eval/README.md) for the metadata-only split protocol |
 
 ## Layout
 
@@ -26,6 +27,7 @@ relay/protd/  protection service and sampled-value loss regression
 sim/          merging-unit and breaker simulator
 port/         QNX build and patches for libiec61850
 bench/        long runs, analysis and stress probes
+bench/field_day/  deterministic model scenarios and report generator
 eval/         deterministic split for held-out waveform evaluation
 stand/        AWS test stand: create, schedule, measure, delete
 aws.sh        runs the AWS CLI with this project's credentials only

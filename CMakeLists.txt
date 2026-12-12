@@ -52,6 +52,10 @@ include(CTest)   # defines BUILD_TESTING (ON by default) and enables ctest
 
 add_subdirectory(relay/core)
 
+if(RELAY_BUILD_TOOLS)
+    add_subdirectory(bench/field_day)
+endif()
+
 if(RELAY_BUILD_PROTD)
     find_package(Threads REQUIRED)
     include(cmake/iec61850.cmake)

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "default_max_trip_ms": 10,
+  "notes": "YAML 1.2 JSON form; expectations are specified before running the field-day harness.",
+  "scenarios": [
+    {"id":"load_nominal","kind":"load","load_a":200,"expect":{"trip":false}},
+    {"id":"load_high","kind":"load","load_a":450,"expect":{"trip":false}},
+    {"id":"motor_start_light","kind":"motor","motor_a":1000,"duration_ms":500,"expect":{"trip":false}},
+    {"id":"motor_start_heavy","kind":"motor","motor_a":1800,"duration_ms":500,"expect":{"trip":false}},
+    {"id":"transformer_inrush_light","kind":"inrush","inrush_a":900,"duration_ms":300,"expect":{"trip":false,"harm":true}},
+    {"id":"transformer_inrush_heavy","kind":"inrush","inrush_a":1400,"duration_ms":300,"expect":{"trip":false,"harm":true}},
+    {"id":"three_phase_near","kind":"fault","phases":7,"distance":0,"duration_ms":150,"expect":{"trip":true,"breaker_opened":true}},
+    {"id":"three_phase_far","kind":"fault","phases":7,"distance":1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"phase_a_ground","kind":"fault","phases":1,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"phase_b_ground","kind":"fault","phases":2,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"phase_c_ground","kind":"fault","phases":4,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"phase_ab","kind":"fault","phases":3,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"phase_bc","kind":"fault","phases":6,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"phase_ac","kind":"fault","phases":5,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
+    {"id":"resistive_ground","kind":"fault","phases":1,"distance":0.5,"resistance_ohm":1,"duration_ms":500,"expect":{"trip":true}},
+    {"id":"resistive_phase","kind":"fault","phases":3,"distance":0.5,"resistance_ohm":2,"duration_ms":500,"expect":{"trip":true}},
+    {"id":"ct_saturation","kind":"fault","phases":7,"distance":0,"ct_knee_a":5000,"duration_ms":200,"expect":{"trip":true}},
+    {"id":"breaker_stuck","kind":"fault","phases":7,"distance":0,"breaker_stuck":true,"duration_ms":500,"expect":{"trip":true,"bf":true}},
+    {"id":"sv_bad_then_recovers","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":500,"max_trip_ms":100,"expect":{"trip":true,"blocked":true}},
+    {"id":"sv_bad_short_fault","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":15,"expect":{"trip":false,"blocked":true}}
+  ]
+}
