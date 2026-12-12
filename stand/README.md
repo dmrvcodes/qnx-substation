@@ -105,6 +105,8 @@ Two things were learned the hard way:
 - The interface has to be taken down (`ifconfig ena1 down`) before it is detached with `umount /dev/io-sock/devs-ena.so/ena1`. Detaching a running ENA device left it unusable: the second stack attached it, but the ENA admin queue never completed a command, so no IO queues were created and the interface never reached `RUNNING`.
 - The second stack needs `-m pci` (Plug and Play) so that it attaches the one NIC the first stack no longer holds; with `qnxdev=` and no PnP module it silently created nothing.
 
+`qnx/slm-relay.xml` is an SLM component definition for the relay process: it sets QNX FIFO priority 50, CPU mask 2, `/pb` socket namespace, logs, and restart-on-abnormal-exit with backoff. It is a deployable configuration example; it has not yet been installed as the AMI's system SLM configuration or tested with `slmctl restart` on a rebooted instance.
+
 ### QNX SDP on ws
 
 The SDP host tools run on x86_64 Linux or Windows; QNX SDP 8.0 supports neither macOS nor ARM hosts, which is why `ws` is an x86_64 machine and not a Graviton one.
