@@ -35,4 +35,6 @@ Two things in the cycle are there for a reason. The relay keeps a trip latched u
 - `jitter`: a spinning real-time thread that reports every gap in its own clock above a threshold. No network involved; whatever takes the CPU away (an interrupt, the kernel, the hypervisor) shows up.
 - `cpuhog`: busy threads at a chosen priority on every CPU, and `hog_test.sh` runs the closed loop with and without them. The stack's own threads run at priority 21 by default, `protd` at 50: a hog in between (priority 30) starves the stack and not a single packet reaches `protd`. With the process-bus stack at 55 (`stand/qnx/pb-io-sock.conf`, installed by `./stand/stand.sh qnx-install`, read by `stand/qnx/start_script.sh` at boot) hogs at 30 and 45 on all four CPUs change nothing: 1140 of 1140 trips, worst case 1064 us. Numbers in [`../results/hog-test.txt`](../results/hog-test.txt).
 
+The same closed loop runs against `relay-linux` (`TARGET=linux bench/stress/hog_test.sh NAME SECONDS HOG`; HOG is `0`, a priority, `other` or `flood[:threads]`, a UDP flood from `ws` onto the relay's station-bus address). QNX and Linux side by side, quiet and under load: [`../results/linux-vs-qnx.txt`](../results/linux-vs-qnx.txt).
+
 `hog_test.sh` refuses to start if either QNX machine already runs `protd`, `mu_sim`, or `cpuhog`; complete the other run first.

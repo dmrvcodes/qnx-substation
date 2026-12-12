@@ -5,3 +5,9 @@ target_link_libraries(cpuhog PRIVATE relay_platform relay_warnings Threads::Thre
 add_executable(jitter jitter.c)
 target_include_directories(jitter PRIVATE ${PROJECT_SOURCE_DIR}/relay/platform)
 target_link_libraries(jitter PRIVATE relay_platform relay_warnings)
+
+# the flood sender runs on a Linux host (ws); not built for QNX
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
+  add_executable(udpflood udpflood.c)
+  target_link_libraries(udpflood PRIVATE Threads::Threads)
+endif()
