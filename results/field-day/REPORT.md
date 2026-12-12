@@ -1,11 +1,11 @@
 # Field day: reduced-order 20 kV feeder model
 
-Generated: 2026-12-12T17:43:23.063617+00:00
-Commit: `805595f2bcc4c3211a409ff6dd9979e46d12ab7f`
+Generated: 2026-12-12T18:36:08.689673+00:00
+Commit: `74e19229c2df22d27f2687551268277f7348bc5c`
 Scenario file: `bench/field_day/scenarios.yaml`
 Result: **23/23 PASS**
 
-The feeder and breaker close the loop around the real `relay_core_step()` implementation. Waveforms are deterministic model outputs; this is not COMTRADE replay, hardware-in-the-loop, or a field validation. Fault current uses a 20 kV source and lumped line impedance. DC offset, CT saturation, motor start and transformer inrush are reduced-order approximations.
+The feeder and breaker close the loop around the real `relay_core_step()` implementation. Waveforms are deterministic model outputs; this is not COMTRADE replay, hardware-in-the-loop, or a field validation. Fault current uses a 20 kV source and lumped line impedance. DC offset, CT saturation, motor start and transformer inrush are reduced-order approximations. Reported trip latency is the sample-index difference from the modeled event start at 4 kHz; it includes sample phase and relay confirmation/window behavior but excludes network, output transport and breaker travel. The target is 3 ms, so values above 3 ms are over target even when the scenario expectation passes. This model run does not prove the 3 ms requirement.
 
 | Scenario | Result | Trips | Trip latency (ms) | BF | Harmonic restraint | SV blocked | AR close | Lockout | Breaker opened |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|

@@ -49,9 +49,9 @@ With AddressSanitizer and UBSan: add `-DRELAY_SANITIZE=ON` (GCC or Clang). Conti
 
 ## AWS isolation
 
-The project uses its own AWS CLI config and credentials files under `.aws/`. The local profile is named `qnx-substation` and targets `us-east-1`. Run AWS commands only through `./aws.sh`; it pins the config and credentials paths to this directory and refuses to run unless STS reports account `REDACTED-ACCOUNT-ID`. The stand scripts in `stand/` go through it for every call.
+The project uses its own AWS CLI config, credentials, and expected account ID under `.aws/`. The local profile is named `qnx-substation` and targets `us-east-1`. Run AWS commands only through `./aws.sh`; it pins the config and credentials paths to this directory and refuses to run unless STS matches `.aws/account-id`. The stand scripts in `stand/` go through it for every call.
 
-Credentials are intentionally not stored in Git. Configure account credentials into `.aws/credentials` or configure SSO in `.aws/config` from this directory. Do not use a global profile for project commands.
+Credentials and account identifiers are intentionally not stored in Git. Configure `.aws/credentials` or SSO in `.aws/config`, then put the expected 12-digit account ID in `.aws/account-id`. Do not use a global profile for project commands.
 
 ```bash
 ./aws.sh sts get-caller-identity

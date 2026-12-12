@@ -82,7 +82,7 @@ static inline void feeder_step(feeder_t *f)
             rms = (fault_on && ((f->fault_phases >> p) & 1u)) ? fault_rms : f->load_rms;
         }
         v[p] = rig_sine(rms * RIG_SQRT2, n, rig_phase_shift(p));
-        if (f->pos == RELAY_BREAKER_CLOSED && fault_on && ((f->fault_phases >> p) & 1u) &&
+        if (f->physical_fault && f->pos == RELAY_BREAKER_CLOSED && fault_on && ((f->fault_phases >> p) & 1u) &&
             f->source_xr > 0.0) {
             const double seconds = (double)(n - f->fault_start) / 4000.0;
             const double tau = f->source_xr / (2.0 * RIG_PI * 50.0);

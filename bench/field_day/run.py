@@ -96,7 +96,11 @@ def main() -> None:
         "The feeder and breaker close the loop around the real `relay_core_step()` implementation. "
         "Waveforms are deterministic model outputs; this is not COMTRADE replay, hardware-in-the-loop, "
         "or a field validation. Fault current uses a 20 kV source and lumped line impedance. "
-        "DC offset, CT saturation, motor start and transformer inrush are reduced-order approximations.",
+        "DC offset, CT saturation, motor start and transformer inrush are reduced-order approximations. "
+        "Reported trip latency is the sample-index difference from the modeled event start at 4 kHz; "
+        "it includes sample phase and relay confirmation/window behavior but excludes network, output "
+        "transport and breaker travel. The target is 3 ms, so values above 3 ms are over target even "
+        "when the scenario expectation passes. This model run does not prove the 3 ms requirement.",
         "",
         "| Scenario | Result | Trips | Trip latency (ms) | BF | Harmonic restraint | SV blocked | AR close | Lockout | Breaker opened |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
