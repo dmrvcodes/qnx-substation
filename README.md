@@ -6,6 +6,8 @@ Work in progress for the QNX Global Hackathon (category: Open-Source Contributio
 
 The [problem and test rationale](docs/why-this-matters.md) cites CIGRE sources and distinguishes the simulated operator persona from field evidence.
 
+The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,020-fault runs and the station-bus flood experiment. A [standalone dashboard](dashboard/index.html) is generated from the collected CSVs with `python3 dashboard/build.py results/raw/hog-qnx-30k results/raw/hog-lin-30k`. The [three-minute demo shot list](docs/demo-script.md) marks which results still require recording.
+
 ## Status
 
 | Part | State |
