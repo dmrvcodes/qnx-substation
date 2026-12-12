@@ -507,18 +507,12 @@ static void flush_log(protd_t *p, FILE *csv, uint64_t *written, bool trips_only)
     fflush(csv);
 }
 
-/* The histogram of the per-sample time, as "microseconds,count" for the non-empty buckets. Written to
- * a temporary file and renamed, so that a reader (or a power cut) never sees half a file. */
-static void write_hist(const protd_t *p, const char *path)
+/* The histogram of the per-sample time, as "microseconds,count" for the non-empty buckets. */
+static bool write_hist_file(const protd_t *p, const char *path)
 {
-    if (path == NULL) {
-        return;
-    }
-    char tmp[256];
-    snprintf(tmp, sizeof tmp, "%s.tmp", path);
-    FILE *f = fopen(tmp, "w");
+    FILE *f = fopen(path, "w");
     if (f == NULL) {
-        return;
+        return false;
     }
     fputs("us,count\n", f);
     for (uint32_t b = 0; b <= HIST_US; b++) {
@@ -527,8 +521,25 @@ static void write_hist(const protd_t *p, const char *path)
             fprintf(f, "%u,%llu\n", (unsigned)b, (unsigned long long)c);
         }
     }
-    fclose(f);
-    rename(tmp, path);
+    return fclose(f) == 0;
+}
+
+/* Written to a temporary file and renamed, so that a reader (or a power cut) never sees half a file.
+ * QNX's /tmp (shared memory) has no rename(): there the file is written in place. */
+static void write_hist(const protd_t *p, const char *path)
+{
+    if (path == NULL) {
+        return;
+    }
+    char tmp[256];
+    snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    if (write_hist_file(p, tmp) && rename(tmp, path) == 0) {
+        return;
+    }
+    remove(tmp);
+    if (!write_hist_file(p, path)) {
+        fprintf(stderr, "protd: cannot write %s: %s\n", path, strerror(errno));
+    }
 }
 
 typedef struct {

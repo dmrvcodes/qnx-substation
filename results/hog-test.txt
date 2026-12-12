@@ -1,0 +1,33 @@
+Busy real-time threads on relay-qnx: what do they do to the trip?
+================================================================
+Date 2026-12-12. relay-qnx and mu-qnx, process bus (second io-sock instance), protd at priority 50 on CPU 2,
+mu_sim at 50 on CPU 1 on mu-qnx. 60 s per run: 1140 faults of 15 ms, 6000 A, one every ~50 ms, 250 000 samples.
+cpuhog = one busy thread per CPU (4 CPUs) at the given priority on relay-qnx, ending after the run.
+Made with bench/stress/hog_test.sh NAME 60 HOG_PRIORITY. Times in microseconds, fault inception to first
+trip message on mu_sim's clock (includes the 1000 us detection window of the relay).
+
+Stack of the process bus at the default priority 21
+---------------------------------------------------
+                       trips      p50    p99   p99.99    max    protd, one sample, pick-up to done: max
+  no hogs              1140/1140  1044   1050    1054    1054    119
+  hogs at priority 10  1140/1140  1044   1059    1304    1304    338
+  hogs at priority 30     0/1140  -      -       -       -       only 75 samples ever reached protd
+
+A busy loop above the stack's threads (21) and below protd (50) starves the stack: no packet gets from the
+network to protd, and the protection is dead until the loop ends. Hogs below the stack (10) cost about 250 us
+at the far tail.
+
+Stack of the process bus at priority 55 (qnx.priority in /var/pb-io-sock.conf, stand/qnx/pb-io-sock.conf)
+-------------------------------------------------------------------------------------------------------
+                       trips      p50    p99   p99.99    max    protd, one sample, pick-up to done: max
+  no hogs              1140/1140  1044   1052    1064    1064    104
+  hogs at priority 30  1140/1140  1044   1052    1064    1064    152
+  hogs at priority 45  1140/1140  1043   1052    1057    1057    156
+
+With the stack above every other real-time thread (up to protd's 50) the busy loops change nothing that the
+trip path shows. What it does not protect against: a real-time thread above 55, and a flood on the process
+bus itself (the stack would then run ahead of protd); the station bus is a separate stack and is not touched.
+The extra waits of about 1.2 ms for a sample (5-6 per run with hogs, none without) did not become a missed
+trip or a late trip in any of the runs.
+
+Raw data (not in the repository): results/raw/hog-*/ (base, hog10, hog30 = stack 21; base55, hog30s55, hog45s55).

@@ -95,18 +95,21 @@ def main():
             for r in rows_of([path]):
                 try:
                     sample, ns, us = int(r["sample"]), int(r["monotonic_ns"]), float(r["late_us"])
+                    sect = [float(r.get(k) or 0) for k in ("prev_sv_send_us", "prev_relay_msgs_us", "prev_pos_send_us")]
                 except (KeyError, ValueError):
                     continue
                 if last_sample is not None and sample - last_sample <= 2:
                     episodes[-1][1] = max(episodes[-1][1], us)
                     episodes[-1][2] += 1
+                    episodes[-1][4] = [max(a, b) for a, b in zip(episodes[-1][4], sect)]
                 else:
-                    episodes.append([ns, us, 1, path])
+                    episodes.append([ns, us, 1, path, sect])
                 last_sample = sample
         print(f"mu_sim late samples: {len(episodes)} stall(s) of the sender")
         worst = sorted(episodes, key=lambda e: -e[1])[:5]
-        for ns, us, n, path in worst:
-            print(f"  {us:.0f} us late at its worst, {n} samples late, at {ns / 1e9:.1f} s of the machine's clock")
+        for ns, us, n, path, sect in worst:
+            print(f"  {us:.0f} us late at its worst, {n} samples late, at {ns / 1e9:.1f} s of the machine's clock; "
+                  f"longest part of a round before it: SV send {sect[0]:.0f} us, relay messages {sect[1]:.0f} us, position send {sect[2]:.0f} us")
         if len(episodes) > 2:
             gaps = [round((b[0] - a[0]) / 1e9, 1) for a, b in zip(episodes, episodes[1:])]
             print(f"  seconds between stalls: {gaps[:20]}")

@@ -107,6 +107,10 @@ cmd_qnx_install() {
     || die "could not copy the boot script to $host (is root SSH by key enabled?)"
   ssh -F "$SSH_CONFIG" -l root "$host" "chmod 755 /var/start_script.sh && sh -n /var/start_script.sh" \
     || die "the boot script on $host has a syntax error"
+  # The process-bus stack runs above protd (50) so that busy real-time threads (up to 50) cannot starve it:
+  # at the default 21 a priority-30 busy loop on every CPU stops every packet (results/hog-test.txt).
+  scp -F "$SSH_CONFIG" -q "$STAND_DIR/qnx/pb-io-sock.conf" "root@$host:/var/pb-io-sock.conf" \
+    || die "could not copy the process-bus stack settings to $host"
   ok "/var/start_script.sh installed on $host; it moves ena1 into a second io-sock on the next boot (log: /tmp/stack2.log)"
 }
 

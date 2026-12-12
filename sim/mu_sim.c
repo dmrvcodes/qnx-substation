@@ -50,6 +50,7 @@ typedef struct {
     float us;     /* latency in microseconds, negative: no trip message came */
     int32_t fault; /* fault number; for a late-sample row: the sample number */
     bool late;     /* a late-sample row: `us` is how late the sample was */
+    float sect_us[3]; /* late rows: how long the previous round spent in the SV send, the relay's messages, the position send */
 } mrec_t;
 
 typedef struct {
@@ -145,7 +146,7 @@ static void log_row(sim_t *s, int fault, uint64_t ns, double us)
     atomic_store_explicit(&s->log_head, head + 1, memory_order_release);
 }
 
-static void log_late(sim_t *s, uint32_t sample, uint64_t ns, double late_us)
+static void log_late(sim_t *s, uint32_t sample, uint64_t ns, double late_us, const uint64_t sect_ticks[3])
 {
     const uint64_t head = atomic_load_explicit(&s->log_head, memory_order_relaxed);
     mrec_t *r = &s->log[head % MLOG_CAP];
@@ -153,6 +154,9 @@ static void log_late(sim_t *s, uint32_t sample, uint64_t ns, double late_us)
     r->late = true;
     r->ns = ns;
     r->us = (float)late_us;
+    for (int k = 0; k < 3; k++) {
+        r->sect_us[k] = (float)((double)plat_ticks_to_ns(sect_ticks[k]) / 1000.0);
+    }
     atomic_store_explicit(&s->log_head, head + 1, memory_order_release);
 }
 
@@ -178,7 +182,8 @@ static void *writer_main(void *arg)
                 const mrec_t *r = &s->log[written % MLOG_CAP];
                 if (r->late) {
                     if (s->late_csv) {
-                        fprintf(s->late_csv, "%d,%llu,%.0f\n", r->fault, (unsigned long long)r->ns, (double)r->us);
+                        fprintf(s->late_csv, "%d,%llu,%.0f,%.0f,%.0f,%.0f\n", r->fault, (unsigned long long)r->ns, (double)r->us,
+                                (double)r->sect_us[0], (double)r->sect_us[1], (double)r->sect_us[2]);
                     }
                 } else if (r->us < 0.0f) {
                     fprintf(s->csv, "%d,%llu,missed\n", r->fault, (unsigned long long)r->ns);
@@ -398,6 +403,7 @@ static int run(sim_t *s)
     const int64_t interval = (int64_t)s->a.interval_ms * WIRE_SV_RATE / 1000;
     const int64_t miss_after = WIRE_SV_RATE / 5; /* a trip that has not come in 200 ms is missed */
     int64_t done_at = -1;
+    uint64_t sect[3] = { 0, 0, 0 }; /* time spent in the three parts of the previous round, in ticks */
 
     char err[160] = "";
     if (plat_rt_setup(s->a.priority, s->a.cpu, err, sizeof err) != 0) {
@@ -412,7 +418,7 @@ static int run(sim_t *s)
         }
         if (now > deadline + s->period_ns) {
             s->n_late++;
-            log_late(s, s->n, now, (double)(now - deadline) / 1000.0);
+            log_late(s, s->n, now, (double)(now - deadline) / 1000.0, sect);
             atomic_store_explicit(&s->st_late, s->n_late, memory_order_relaxed);
         }
 
@@ -469,7 +475,9 @@ static int run(sim_t *s)
         }
         SVPublisher_ASDU_setQuality(s->asdu, WIRE_SV_QUALITY_OFFSET, 0);
         SVPublisher_ASDU_setSmpCnt(s->asdu, (uint16_t)(s->n % WIRE_SV_RATE));
+        const uint64_t t_a = plat_ticks();
         SVPublisher_publish(s->sv);
+        const uint64_t t_b = plat_ticks();
         s->n_sent++;
         s->n++;
 
@@ -477,9 +485,14 @@ static int run(sim_t *s)
         if (Handleset_waitReady(s->handles, 0) > 0) {
             GooseReceiver_tick(s->trip_rx);
         }
+        const uint64_t t_c = plat_ticks();
         if (plat_now_ns() >= s->rt_due) {
             publish_pos(s, false);
         }
+        const uint64_t t_d = plat_ticks();
+        sect[0] = t_b - t_a;
+        sect[1] = t_c - t_b;
+        sect[2] = t_d - t_c;
         deadline += s->period_ns;
     }
     return 0;
@@ -604,7 +617,7 @@ int main(int argc, char **argv)
         snprintf(late_path, sizeof late_path, "%s.late", s.a.csv);
         s.late_csv = fopen(late_path, "w");
         if (s.late_csv) {
-            fputs("sample,monotonic_ns,late_us\n", s.late_csv);
+            fputs("sample,monotonic_ns,late_us,prev_sv_send_us,prev_relay_msgs_us,prev_pos_send_us\n", s.late_csv);
         }
     }
     fprintf(stderr, "mu_sim: %s, %d faults of %.0f A every %d ms, SV to %s:%d\n", plat_name(), s.a.faults, s.a.fault_a,
