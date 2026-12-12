@@ -1,6 +1,6 @@
 # Model field day
 
-The [20 committed scenarios](scenarios.yaml) run a deterministic, closed-loop feeder and breaker model against the same `relay_core_step()` implementation used by `protd`. The model has a 20 kV three-phase source, lumped source/line impedance with configurable X/R and fault resistance, damped fault DC offset, motor starting current, transformer inrush with a second harmonic, soft-knee CT saturation, and delayed breaker opening. It is a reduced-order test model, not a transient network solver or a hardware-in-the-loop system.
+The [23 committed scenarios](scenarios.yaml) run a deterministic, closed-loop feeder and breaker model against the same `relay_core_step()` implementation used by `protd`. The model has a 20 kV three-phase source, lumped source/line impedance with configurable X/R and fault resistance, damped fault DC offset, motor starting current, transformer inrush with a second harmonic, soft-knee CT saturation, and delayed breaker opening. It is a reduced-order test model, not a transient network solver or a hardware-in-the-loop system.
 
 Build and run on a host with CMake:
 

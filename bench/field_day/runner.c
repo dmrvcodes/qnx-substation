@@ -8,13 +8,13 @@
 
 int main(int argc, char **argv)
 {
-    if (argc != 12) {
-        fprintf(stderr, "usage: runner KIND PHASES DISTANCE R_OHM LOAD_A DURATION_MS CT_KNEE MOTOR_A INRUSH_A BREAKER_STUCK BAD_SAMPLES\n");
+    if (argc != 13) {
+        fprintf(stderr, "usage: runner KIND PHASES DISTANCE R_OHM LOAD_A DURATION_MS CT_KNEE MOTOR_A INRUSH_A BREAKER_STUCK BAD_SAMPLES AUTORECLOSE\n");
         return 2;
     }
     relay_config_t cfg;
     relay_config_default(&cfg);
-    cfg.ar.enabled = false;
+    cfg.ar.enabled = atoi(argv[12]) != 0;
     feeder_t f;
     feeder_init(&f, &cfg);
     const char *kind = argv[1];
@@ -51,9 +51,11 @@ int main(int argc, char **argv)
     }
     const int64_t first = rig_first(&f.rig, RELAY_EV_TRIP);
     printf("{\"trip_count\":%u,\"first_trip_sample\":%lld,\"bf_count\":%u,"
-           "\"harm_count\":%u,\"sv_block_count\":%u,\"breaker_opened\":%s}\n",
+           "\"harm_count\":%u,\"sv_block_count\":%u,\"close_count\":%u,"
+           "\"lockout_count\":%u,\"breaker_opened\":%s}\n",
            rig_count(&f.rig, RELAY_EV_TRIP), (long long)first,
            rig_count(&f.rig, RELAY_EV_BF_TRIP), rig_count(&f.rig, RELAY_EV_HARM_BLOCK),
-           rig_count(&f.rig, RELAY_EV_SV_BLOCKED), f.opened_report >= 0 ? "true" : "false");
+           rig_count(&f.rig, RELAY_EV_SV_BLOCKED), rig_count(&f.rig, RELAY_EV_AR_CLOSE),
+           rig_count(&f.rig, RELAY_EV_AR_LOCKOUT), f.opened_report >= 0 ? "true" : "false");
     return 0;
 }

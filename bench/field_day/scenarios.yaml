@@ -22,6 +22,9 @@
     {"id":"ct_saturation","kind":"fault","phases":7,"distance":0,"ct_knee_a":5000,"duration_ms":200,"expect":{"trip":true}},
     {"id":"breaker_stuck","kind":"fault","phases":7,"distance":0,"breaker_stuck":true,"duration_ms":500,"expect":{"trip":true,"bf":true}},
     {"id":"sv_bad_then_recovers","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":500,"max_trip_ms":100,"expect":{"trip":true,"blocked":true}},
-    {"id":"sv_bad_short_fault","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":15,"expect":{"trip":false,"blocked":true}}
+    {"id":"sv_bad_short_fault","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":15,"expect":{"trip":false,"blocked":true}},
+    {"id":"self_clearing_ground_reclose","kind":"fault","phases":1,"distance":0.1,"autoreclose":true,"duration_ms":100,"expect":{"trip":true,"close":true,"lockout":false}},
+    {"id":"persistent_ground_lockout","kind":"fault","phases":1,"distance":0.1,"autoreclose":true,"duration_ms":1400,"expect":{"trip":true,"close":true,"lockout":true}},
+    {"id":"invalid_sv_no_fault","kind":"quality","bad_samples":80,"duration_ms":20,"expect":{"trip":false,"blocked":true}}
   ]
 }

@@ -28,6 +28,7 @@ def run_case(binary: Path, case: dict[str, object]) -> dict[str, object]:
         str(case.get("inrush_a", 0)),
         "1" if case.get("breaker_stuck", False) else "0",
         str(case.get("bad_samples", 0)),
+        "1" if case.get("autoreclose", False) else "0",
     ]
     completed = subprocess.run(args, capture_output=True, text=True, check=True)
     return json.loads(completed.stdout)
@@ -39,6 +40,8 @@ def check(expected: dict[str, bool], actual: dict[str, object]) -> list[str]:
         "bf": "bf_count",
         "harm": "harm_count",
         "blocked": "sv_block_count",
+        "close": "close_count",
+        "lockout": "lockout_count",
     }
     failures: list[str] = []
     for key, want in expected.items():
@@ -95,13 +98,14 @@ def main() -> None:
         "or a field validation. Fault current uses a 20 kV source and lumped line impedance. "
         "DC offset, CT saturation, motor start and transformer inrush are reduced-order approximations.",
         "",
-        "| Scenario | Result | Trips | Trip latency (ms) | BF | Harmonic restraint | SV blocked | Breaker opened |",
-        "|---|---|---:|---:|---:|---:|---:|---|",
+        "| Scenario | Result | Trips | Trip latency (ms) | BF | Harmonic restraint | SV blocked | AR close | Lockout | Breaker opened |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for name, status, actual, latency_ms, failures in rows:
         lines.append(
             f"| {name} | {status} | {actual['trip_count']} | {latency_ms if latency_ms is not None else '—'} | "
             f"{actual['bf_count']} | {actual['harm_count']} | {actual['sv_block_count']} | "
+            f"{actual['close_count']} | {actual['lockout_count']} | "
             f"{actual['breaker_opened']} |"
         )
         if failures:
