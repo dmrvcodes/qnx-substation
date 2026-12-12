@@ -1,0 +1,56 @@
+From 14c16e7cc8fbdb3fbe0cbe52eed730f961d0afc1 Mon Sep 17 00:00:00 2001
+From: Yurii <noreply@example.invalid>
+Date: Thu, 10 Dec 2026 16:21:46 +0200
+Subject: [PATCH 4/4] R-SESSION: the APDU length includes the length field
+ itself
+
+The session encoder writes payloadSize + 2 into the APDU length field (it counts
+its own two bytes, as in IEC 61850-90-5) but the parser took the value as the
+payload size. With the bounds check that was added to the parser every R-GOOSE
+and R-SV message of a sender built from the same tree is rejected with
+"ASDU length too large", on Linux as well. Subtract the two bytes when decoding.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ src/r_session/r_session.c | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/src/r_session/r_session.c b/src/r_session/r_session.c
+index c44b4b5..bc27b77 100644
+--- a/src/r_session/r_session.c
++++ b/src/r_session/r_session.c
+@@ -669,6 +669,15 @@ parseSessionMessage(RSession self, uint8_t* buffer, int msgSize, RSessionPayload
+ 
+             DEBUG_PRINTF("ASDU %02x sim: %i APPID: %04x length: %i", payloadElementType, simulation, appId, asduLength);
+ 
++            /* the APDU length field includes its own two bytes (the encoder writes payloadSize + 2) */
++            if (asduLength < 2)
++            {
++                DEBUG_PRINTF("ERROR - ASDU length too small: %i", asduLength);
++                goto exit_error;
++            }
++
++            asduLength -= 2;
++
+             /* verify ASDU length field - check for overflow and bounds */
+             if (bufPos > payloadEnd || asduLength > payloadEnd - bufPos)
+             {
+@@ -962,6 +971,15 @@ parseSessionMessage(RSession self, uint8_t* buffer, int msgSize, RSessionPayload
+ 
+             DEBUG_PRINTF("ASDU %02x sim: %i APPID: %04x length: %i", payloadElementType, simulation, appId, asduLength);
+ 
++            /* the APDU length field includes its own two bytes (the encoder writes payloadSize + 2) */
++            if (asduLength < 2)
++            {
++                DEBUG_PRINTF("ERROR - ASDU length too small: %i", asduLength);
++                goto exit_error;
++            }
++
++            asduLength -= 2;
++
+             /* verify ASDU length field - check for overflow and bounds */
+             if (bufPos > payloadEnd || asduLength > payloadEnd - bufPos)
+             {
+-- 
+2.50.1 (Apple Git-155)
+

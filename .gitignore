@@ -1,0 +1,32 @@
+.aws/
+.env
+.env.*
+*.pem
+*.key
+
+# AWS stand state: generated SSH key (id_stand has no .key suffix), ssh_config, known_hosts
+stand/.stand/
+id_stand
+id_stand.pub
+
+# Local working notes (Russian, not part of the submission)
+notes/
+PLAN.md
+qnx-substation/
+
+# Build output
+build/
+build-*/
+cmake-build-*/
+out/
+compile_commands.json
+.cache/
+
+# Results that are produced on the stand and can be regenerated
+results/raw/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

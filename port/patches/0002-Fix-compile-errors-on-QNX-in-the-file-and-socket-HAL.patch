@@ -1,0 +1,98 @@
+From 6d5a094d2e13f86b73db5dc6d166b96b943a4eea Mon Sep 17 00:00:00 2001
+From: Yurii <noreply@example.invalid>
+Date: Thu, 10 Dec 2026 16:05:22 +0200
+Subject: [PATCH 2/4] Fix compile errors on QNX in the file and socket HALs
+
+- file_provider_linux.c: the QNX struct dirent has no d_type, so stat() the entry
+- socket_bsd.c: poll() events must be POLLIN; POLL_IN is a siginfo code that
+  only happens to compile on FreeBSD
+- src/CMakeLists.txt: match ENDIF() to the new IF() branch
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ hal/filesystem/linux/file_provider_linux.c | 21 +++++++++++++++++++++
+ hal/socket/bsd/socket_bsd.c                |  2 +-
+ src/CMakeLists.txt                         |  2 +-
+ 3 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/hal/filesystem/linux/file_provider_linux.c b/hal/filesystem/linux/file_provider_linux.c
+index d37a7db..8dc55ec 100644
+--- a/hal/filesystem/linux/file_provider_linux.c
++++ b/hal/filesystem/linux/file_provider_linux.c
+@@ -33,8 +33,16 @@
+ #include "hal_filesystem.h"
+ #include "lib_memory.h"
+ 
++#ifdef __QNX__
++/* the QNX struct dirent has no d_type member: the directory name is kept to stat() the entries */
++#include <limits.h>
++#endif
++
+ struct sDirectoryHandle {
+     DIR* handle;
++#ifdef __QNX__
++    char path[PATH_MAX];
++#endif
+ };
+ 
+ FileHandle
+@@ -115,6 +123,10 @@ FileSystem_openDirectory(char* directoryName)
+     if (dirHandle != NULL) {
+         handle = (DirectoryHandle) GLOBAL_MALLOC(sizeof(struct sDirectoryHandle));
+         handle->handle = dirHandle;
++#ifdef __QNX__
++        strncpy(handle->path, directoryName, sizeof(handle->path) - 1);
++        handle->path[sizeof(handle->path) - 1] = 0;
++#endif
+     }
+ 
+     return handle;
+@@ -132,10 +144,19 @@ FileSystem_readDirectory(DirectoryHandle directory, bool* isDirectory)
+             return FileSystem_readDirectory(directory, isDirectory);
+         else {
+             if (isDirectory != NULL) {
++#ifdef __QNX__
++                char fullPath[PATH_MAX];
++                struct stat entryStats;
++
++                snprintf(fullPath, sizeof(fullPath), "%s/%s", directory->path, dir->d_name);
++
++                *isDirectory = (stat(fullPath, &entryStats) == 0) && S_ISDIR(entryStats.st_mode);
++#else
+                 if (dir->d_type == DT_DIR)
+                     *isDirectory = true;
+                 else
+                     *isDirectory = false;
++#endif
+             }
+ 
+             return dir->d_name;
+diff --git a/hal/socket/bsd/socket_bsd.c b/hal/socket/bsd/socket_bsd.c
+index 009b770..885d747 100644
+--- a/hal/socket/bsd/socket_bsd.c
++++ b/hal/socket/bsd/socket_bsd.c
+@@ -146,7 +146,7 @@ Handleset_waitReady(HandleSet self, unsigned int timeoutMs)
+                 if (sock)
+                 {
+                     self->fds[i].fd = sock->fd;
+-                    self->fds[i].events = POLL_IN;
++                    self->fds[i].events = POLLIN;
+                 }
+             }
+         }
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5e77193..b1a39c8 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -384,7 +384,7 @@ IF(UNIX)
+             -lpthread
+             -lm
+         )
+-  ENDIF(NOT APPLE)
++  ENDIF()
+ ENDIF(UNIX)
+ IF(MINGW)
+   target_link_libraries(iec61850-shared ws2_32 iphlpapi bcrypt)
+-- 
+2.50.1 (Apple Git-155)
+

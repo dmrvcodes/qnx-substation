@@ -1,0 +1,9 @@
+#cloud-config
+# relay-linux: the same relay built for Linux on the same hardware as relay-qnx (baseline only).
+# It has no public IP and no internet access: nothing is installed here. Binaries, including the
+# load generators, are cross-compiled on ws (aarch64-linux-gnu-gcc) and copied over with scp.
+# eth0 is the station bus, eth1 the process bus; cloud-init configures both at boot.
+hostname: relay-linux
+runcmd:
+  - if [ -f /etc/chrony/chrony.conf ]; then grep -q 169.254.169.123 /etc/chrony/chrony.conf || echo 'server 169.254.169.123 prefer iburst minpoll 4 maxpoll 4' >> /etc/chrony/chrony.conf; systemctl restart chrony; fi
+  - install -d -o ubuntu -g ubuntu /opt/stand

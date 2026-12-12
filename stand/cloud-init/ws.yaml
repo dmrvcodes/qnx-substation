@@ -1,0 +1,36 @@
+#cloud-config
+# ws: QNX SDP 8.0 build host, fault generator, measurements, dashboard, SSH jump host.
+hostname: ws
+package_update: true
+packages:
+  - build-essential
+  - cmake
+  - ninja-build
+  - git
+  - pkg-config
+  - python3-venv
+  - python3-pip
+  - tcpdump
+  - jq
+  - unzip
+  - tmux
+  - htop
+  - stress-ng
+  - chrony
+  - socat
+  - iperf3
+  - qemu-system-x86
+  - qemu-system-arm
+  - qemu-utils
+  - default-jre-headless   # libiec61850 model_generator (ICD -> static data model)
+  - gcc-aarch64-linux-gnu  # Linux baseline for relay-linux, which has no internet
+  - g++-aarch64-linux-gnu
+  - python3-numpy          # latency analysis
+  - python3-pandas
+  - python3-matplotlib
+runcmd:
+  # Amazon Time Sync Service: one clock for the generator and the capture.
+  - grep -q 169.254.169.123 /etc/chrony/chrony.conf || echo 'server 169.254.169.123 prefer iburst minpoll 4 maxpoll 4' >> /etc/chrony/chrony.conf
+  - systemctl restart chrony
+  - install -d -o ubuntu -g ubuntu /opt/qnx /opt/stand
+  - echo 'QNX SDP 8.0 goes to ~/qnx800 (see aws/README.md). Measurements live in /opt/stand.' > /etc/motd

@@ -1,0 +1,54 @@
+From d7a12fe08ac5db91f9bd5967e48d6e8f3910111d Mon Sep 17 00:00:00 2001
+From: Yurii <noreply@example.invalid>
+Date: Thu, 10 Dec 2026 16:05:48 +0200
+Subject: [PATCH 3/4] Do not link librt and libpthread on QNX
+
+QNX has neither: pthreads and clock_gettime are part of libc. The HAL needs
+libsocket instead.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ hal/CMakeLists.txt | 7 +++++++
+ src/CMakeLists.txt | 3 +--
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/hal/CMakeLists.txt b/hal/CMakeLists.txt
+index 8ed9ad3..a890ae6 100644
+--- a/hal/CMakeLists.txt
++++ b/hal/CMakeLists.txt
+@@ -188,10 +188,17 @@ SET_TARGET_PROPERTIES(hal-shared PROPERTIES
+ )
+ 
+ IF(UNIX)
++  IF(${CMAKE_SYSTEM_NAME} MATCHES "QNX")
++    # QNX: pthreads and clock_gettime are in libc, sockets in libsocket
++    target_link_libraries (hal
++        -lsocket
++    )
++  ELSE()
+     target_link_libraries (hal
+         -lpthread
+         -lrt
+     )
++  ENDIF()
+ ENDIF(UNIX)
+ 
+ IF(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index b1a39c8..ec8b183 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -360,9 +360,8 @@ target_link_libraries(iec61850
+ 
+ IF(UNIX)
+   IF (${CMAKE_SYSTEM_NAME} MATCHES "QNX")
+-    # QNX has no librt (clock_gettime is in libc); the socket API is in libsocket
++    # QNX has no librt or libpthread (clock_gettime and pthreads are in libc); the socket API is in libsocket
+     target_link_libraries (iec61850
+-        -lpthread
+         -lm
+         -lsocket
+     )
+-- 
+2.50.1 (Apple Git-155)
+

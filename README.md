@@ -1,0 +1,57 @@
+# QNX Substation
+
+A protection relay for IEC 61850 digital substations, built for QNX OS 8.0. A feeder relay has about 3 ms from the fault to the trip command on the substation network (IEC 61850-5, type 1A, performance class P2/P3). The design runs the relay's protection in its own process at a fixed priority on its own core, apart from the MMS server that SCADA talks to; the microkernel keeps the two apart, so a flood of SCADA requests, or a crash of the MMS server, should not touch the trip path. Measuring that on real QNX hardware is the point of the project.
+
+Work in progress for the QNX Global Hackathon (category: Open-Source Contribution & Ports; the upstream project is [libiec61850](https://github.com/mz-automation/libiec61850)).
+
+The [problem and test rationale](docs/why-this-matters.md) cites CIGRE sources and distinguishes the simulated operator persona from field evidence.
+
+## Status
+
+| Part | State |
+|---|---|
+| Protection core (50/51, 50N/51N, harmonic restraint, 79, 50BF, sampled-value supervision) | done, unit-tested on a host; see [relay/core](relay/core/README.md) |
+| AWS stand: QNX OS 8.0 on Graviton | `ws`, `relay-qnx` and `mu-qnx` deployed; station and process buses run through separate `io-sock` instances, see [stand](stand/README.md) |
+| Port of libiec61850 to QNX 8.0, R-SV and R-GOOSE | builds and exchanges messages on QNX; four patches await an upstream PR, see [port](port/README.md) |
+| `protd` and `mu_sim` on separate QNX hosts | working over the process bus; a 30,000-fault verification run measured 30,000 trips and no misses, see [bench](bench/README.md) |
+| `mmsd`, field-day model and held-out fault recordings | planned |
+
+## Layout
+
+```
+relay/core/   protection logic, portable C11, tests (CMake / CTest)
+relay/protd/  protection service and sampled-value loss regression
+sim/          merging-unit and breaker simulator
+port/         QNX build and patches for libiec61850
+bench/        long runs, analysis and stress probes
+stand/        AWS test stand: create, schedule, measure, delete
+aws.sh        runs the AWS CLI with this project's credentials only
+```
+
+## Build and test on a host
+
+Needs a C11 compiler and CMake 3.16 or newer.
+
+```bash
+cmake -S . -B build -DRELAY_WERROR=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/relay/core/bench_step          # cost of one relay step on this machine
+```
+
+With AddressSanitizer and UBSan: add `-DRELAY_SANITIZE=ON` (GCC or Clang). Continuous integration builds with GCC and Clang, Debug and Release, with sanitizers, and lints the shell scripts.
+
+## AWS isolation
+
+The project uses its own AWS CLI config and credentials files under `.aws/`. The local profile is named `qnx-substation` and targets `us-east-1`. Run AWS commands only through `./aws.sh`; it pins the config and credentials paths to this directory and refuses to run unless STS reports account `REDACTED-ACCOUNT-ID`. The stand scripts in `stand/` go through it for every call.
+
+Credentials are intentionally not stored in Git. Configure account credentials into `.aws/credentials` or configure SSO in `.aws/config` from this directory. Do not use a global profile for project commands.
+
+```bash
+./aws.sh sts get-caller-identity
+./stand/stand.sh preflight
+```
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE). The relay links libiec61850, which is GPL-3.0.
