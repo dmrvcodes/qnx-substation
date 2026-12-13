@@ -1,7 +1,7 @@
 # Field day: reduced-order 20 kV feeder model
 
-Generated: 2026-12-12T18:36:08.689673+00:00
-Commit: `74e19229c2df22d27f2687551268277f7348bc5c`
+Generated: 2026-12-13T16:32:53.444176+00:00
+Commit: `3dc89f9a7af030b0da0130862db648a832a730ac`
 Scenario file: `bench/field_day/scenarios.yaml`
 Result: **23/23 PASS**
 

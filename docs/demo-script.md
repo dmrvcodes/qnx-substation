@@ -1,18 +1,35 @@
-# Three-minute demo script
+# Narrated demo script
 
-This is a shot list, not a claim that every planned experiment has passed. Replace bracketed values with the committed report before recording.
+The rendered demo is `dashboard/final-demo.mp4`. It uses a built-in macOS English text-to-speech voice. The persona is fictional; all numbers below point to the tracked result documents. The voiceover distinguishes simulation and cloud evidence from certification or field validation.
 
-| Time | Visual | Voiceover |
-|---|---|---|
-| 0:00–0:20 | One-line operator persona and a protection-event waveform | “A protection engineer has to prove after each software change that faults trip quickly and disturbances do not trip at all.” |
-| 0:20–0:45 | Architecture: QNX merging unit → R-SV over process bus → QNX relay → R-GOOSE breaker | “This prototype runs on two QNX OS 8 machines. The relay uses a port of libiec61850 and closes the loop with a simulated breaker.” |
-| 0:45–1:10 | QNX `pidin`, two `io-sock` processes, `/pb` interface; source of four port commits | “The station and process buses have separate QNX network stacks. Protection runs at fixed priority on its own CPU.” |
-| 1:10–1:35 | Live trip counter and latency histogram from a completed run | “In [N] injected faults, [N] produced trip messages. Median fault-to-trip was [P50] microseconds, worst [MAX]. The measurement includes the one-millisecond detection window.” |
-| 1:35–2:05 | Side-by-side baseline and station-bus stress results, using only completed runs | “The test holds the fault stream constant while loading the station side. QNX [observed effect]; Linux [observed effect]. These are AWS measurements, not hard-real-time certification.” |
-| 2:05–2:30 | Sampled-value loss regression, 600-event result | “One lost SV sample used to block protection for a full cycle. Bounded interpolation recovered short faults: 0 misses in 600 under periodic loss, against 35 with concealment disabled.” |
-| 2:30–2:50 | Field-day report and held-out dataset card, only if completed | “The scenario report records each expected and observed result. The held-out data was split by ID before waveform inspection.” |
-| 2:50–3:00 | GitHub repository and upstream contribution branch/PR | “Source, measurements, build instructions, and the libiec61850 contribution are public.” |
+## Scenes
 
-## Capture checklist
+| Scene | On screen |
+|---|---|
+| Problem | Fictional utility protection engineer; repeatable checks after relay updates |
+| Closed loop | QNX merging-unit simulator, process-bus R-SV, protection core, R-GOOSE breaker simulator; separate station and process `io-sock` instances |
+| Matched baseline | 30,020 QNX and Linux faults on matching AWS instance types; dashboard and latency statistics |
+| Verification run | 30,000 trips from 30,000 faults, no misses; maximum 1,327 µs; receive-gap anomalies disclosed |
+| SV loss regression | 0 misses with bounded concealment versus 35 without it, across 600 deterministic events |
+| Load and isolation | QNX CPU and station-bus flood results, Linux default and IRQ-pinned flood results, with small sample counts stated |
+| Field day and data | 23/23 model expectations pass; model timing above 3 ms disclosed; sealed PROTECT-90 30/70 split, held-out replay pending |
+| Close | GPL-3.0 repository and prepared upstream patch branch; no certification claim |
 
-Use the exact commit SHA and test conditions from the report on screen. Do not show a GESL short-circuit score unless suitable fault-current waveforms were obtained and the split was committed first. If the upstream PR is still blocked by account permissions, show the published fork branch and say so in the video.
+## Voiceover
+
+1. After each relay update, a protection engineer must prove faults trip fast while disturbances remain restrained. CIGRE guidance calls for testing the whole chain. This persona is fictional; no utility study is claimed.
+2. A QNX merging-unit simulator publishes sampled values over the process bus. The relay runs the protection core and sends a GOOSE trip to a breaker simulator. A second io-sock instance isolates the process bus from the station network.
+3. On matched c7g.xlarge hosts, QNX and Linux each recorded 30,020 trips from 30,020 faults. QNX measured 1,042 microseconds at p50, 1,096 at p99.99, and 1,319 maximum. Linux maximum was 1,164. AWS timings include the one-millisecond detection window.
+4. A verification run after the SV-loss fix completed 30,000 faults, 30,000 trips, and zero misses. Maximum fault-to-trip was 1,327 microseconds. Four packet waits exceeded one millisecond; relay processing peaked at 149 microseconds.
+5. In 600 events with one lost SV packet every 400 samples, bounded interpolation missed zero faults. With concealment disabled, it missed 35. This covers one deterministic pattern, not arbitrary bursts.
+6. Under CPU load, QNX delivered 1,140 of 1,140 trips with the process-bus stack above the busy threads. During station-bus flooding, QNX's tail stayed near 1.1 milliseconds. Linux tails grew in two default runs; IRQ pinning reduced one run to 1.056 milliseconds. Samples were limited.
+7. The closed-loop feeder model passed its expected decisions in 23 scenarios, but is not hardware-in-the-loop. Several modeled trips exceed three milliseconds. The 9,022-episode simulated fault dataset has a sealed 30/70 split; its single held-out replay is still pending.
+8. The public GPL-3.0 repository contains the QNX port, protection core, scenarios, measurements, and reproduction steps. The upstream patch is prepared on a public branch. No certification or live-substation validation is claimed.
+
+## Source results
+
+- [Matched QNX/Linux benchmark](../results/linux-vs-qnx.txt)
+- [30,000-fault QNX verification and provenance notes](../results/qnx-30k-verification.md)
+- [Sampled-value-loss regression](../relay/protd/test/sv_loss_test.sh)
+- [23-scenario model field day](../results/field-day/REPORT.md)
+- [PROTECT-90 evaluation protocol and sealed split](../eval/README.md)

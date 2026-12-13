@@ -6,8 +6,9 @@ Work in progress for the QNX Global Hackathon (category: Open-Source Contributio
 
 The [problem and test rationale](docs/why-this-matters.md) cites CIGRE sources and distinguishes the simulated operator persona from field evidence.
 
-The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,020-fault runs and the station-bus flood experiment. A [standalone dashboard](dashboard/index.html) is generated from the collected CSVs with `python3 dashboard/build.py results/raw/hog-qnx-30k results/raw/hog-lin-30k`. The [three-minute demo shot list](docs/demo-script.md) marks which results still require recording.
-The [10-second dashboard clip](dashboard/demo.mp4) is a camera move across the saved benchmark dashboard; it is silent and can be inserted into the final demo video.
+The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,020-fault runs and the station-bus flood experiment. A [standalone dashboard](dashboard/index.html) is generated from the collected CSVs with `python3 dashboard/build.py results/raw/hog-qnx-30k results/raw/hog-lin-30k`.
+The [narrated demo video](dashboard/final-demo.mp4) is under three minutes and describes the measured results and remaining limits. Its [script and scene list](docs/demo-script.md) are included. The [10-second dashboard clip](dashboard/demo.mp4) is a separate silent camera move across the saved benchmark dashboard.
+To regenerate the narrated video on macOS, install `Pillow` from `dashboard/requirements-video.txt` and `ffmpeg`, then run `python3 dashboard/render_final_demo.py`. The narration uses the built-in macOS `say` voice.
 
 ## Status
 
@@ -16,7 +17,7 @@ The [10-second dashboard clip](dashboard/demo.mp4) is a camera move across the s
 | Protection core (50/51, 50N/51N, harmonic restraint, 79, 50BF, sampled-value supervision) | done, unit-tested on a host; see [relay/core](relay/core/README.md) |
 | AWS stand: QNX OS 8.0 on Graviton | `ws`, `relay-qnx` and `mu-qnx` deployed; station and process buses run through separate `io-sock` instances, see [stand](stand/README.md) |
 | Port of libiec61850 to QNX 8.0, R-SV and R-GOOSE | builds and exchanges messages on QNX; four commits are published in the [fork branch](https://github.com/dmrvcodes/libiec61850/tree/qnx-8-port), see [port](port/README.md) |
-| `protd` and `mu_sim` on separate QNX hosts | working over the process bus; a 30,000-fault verification run measured 30,000 trips and no misses, see [bench](bench/README.md) |
+| `protd` and `mu_sim` on separate QNX hosts | working over the process bus; 30,000 trips from 30,000 faults with no misses, with the collected latency and provenance limits in [the QNX verification report](results/qnx-30k-verification.md) |
 | Field-day model | 23 closed-loop core scenarios pass on a host; see [field-day report](results/field-day/REPORT.md) and [method](bench/field_day/README.md) |
 | `mmsd` and held-out fault recordings | planned; see [eval](eval/README.md) for the metadata-only split protocol |
 
