@@ -12,7 +12,7 @@ The rendered demo is `dashboard/final-demo.mp4`. It uses a built-in macOS Englis
 | Verification run | 30,000 trips from 30,000 faults, no misses; maximum 1,327 µs; receive-gap anomalies disclosed |
 | SV loss regression | 0 misses with bounded concealment versus 35 without it, across 600 deterministic events |
 | Load and isolation | QNX CPU and station-bus flood results, Linux default and IRQ-pinned flood results, with small sample counts stated |
-| Field day and data | 23/23 model expectations pass; model timing above 3 ms disclosed; sealed PROTECT-90 30/70 split, held-out replay pending |
+| Field day and data | 23/23 model expectations pass; tuning partition's misses disclosed; default 20 kV settings frozen; sealed 70% holdout pending |
 | Close | GPL-3.0 repository and prepared upstream patch branch; no certification claim |
 
 ## Voiceover
@@ -23,7 +23,7 @@ The rendered demo is `dashboard/final-demo.mp4`. It uses a built-in macOS Englis
 4. A verification run after the SV-loss fix completed 30,000 faults, 30,000 trips, and zero misses. Maximum fault-to-trip was 1,327 microseconds. Four packet waits exceeded one millisecond; relay processing peaked at 149 microseconds.
 5. In 600 events with one lost SV packet every 400 samples, bounded interpolation missed zero faults. With concealment disabled, it missed 35. This covers one deterministic pattern, not arbitrary bursts.
 6. Under CPU load, QNX delivered 1,140 of 1,140 trips with the process-bus stack above the busy threads. During station-bus flooding, QNX's tail stayed near 1.1 milliseconds. Linux tails grew in two default runs; IRQ pinning reduced one run to 1.056 milliseconds. Samples were limited.
-7. The closed-loop feeder model passed its expected decisions in 23 scenarios, but is not hardware-in-the-loop. Several modeled trips exceed three milliseconds. The 9,022-episode simulated fault dataset has a sealed 30/70 split; its single held-out replay is still pending.
+7. All 23 model expectations pass; this is not hardware-in-the-loop. On the 30% tuning split, default 20 kV settings detected 1,385 of 2,704 simulated 90 kV faults; 984 were missed and 335 were late. Since the dataset has no normal events and a different voltage domain, settings stay frozen; the holdout remains sealed for one run.
 8. The public GPL-3.0 repository contains the QNX port, protection core, scenarios, measurements, and reproduction steps. The upstream patch is prepared on a public branch. No certification or live-substation validation is claimed.
 
 ## Source results
@@ -32,4 +32,5 @@ The rendered demo is `dashboard/final-demo.mp4`. It uses a built-in macOS Englis
 - [30,000-fault QNX verification and provenance notes](../results/qnx-30k-verification.md)
 - [Sampled-value-loss regression](../relay/protd/test/sv_loss_test.sh)
 - [23-scenario model field day](../results/field-day/REPORT.md)
+- [PROTECT-90 tuning partition](../results/protect90-tuning-REPORT.md)
 - [PROTECT-90 evaluation protocol and sealed split](../eval/README.md)

@@ -22,23 +22,30 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("results/protect90-REPORT.md"))
     args = parser.parse_args()
     data = json.loads(args.input.read_text())
+    partition = data["partition"]
     episodes = data["episodes"]
     counts = Counter(row["status"] for row in episodes)
     by_class: dict[str, Counter[str]] = defaultdict(Counter)
     for row in episodes:
         by_class[row["fault_type"]][row["status"]] += 1
     detected = [row["latency_ms"] for row in episodes if row["status"] == "detected"]
+    partition_note = (
+        "This tuning partition may be used to assess candidate settings; it is not an independent score."
+        if partition == "tuning"
+        else "The held-out partition is evaluated once with the settings frozen before the replay."
+    )
     lines = [
-        "# PROTECT-90 held-out replay",
+        f"# PROTECT-90 {partition} partition replay",
         "",
         f"Dataset: {data['dataset']}  ",
         f"Partition: {data['partition']} ({len(episodes)} episodes)  ",
         f"Split SHA-256: `{data['split_sha256']}`  ",
         f"Archive MD5: `{data['archive_md5']}`  ",
+        f"Settings and replay mode: `{data['setting']}`  ",
         "",
         "This is an **open-loop replay of simulated 90 kV faults** through the 20 kV relay core, "
-        "not a field recording or a QNX timing measurement. The default relay settings were fixed "
-        "before the held-out run. A `pre_event` trip occurs before the labeled fault onset; "
+        f"not a field recording or a QNX timing measurement. {partition_note} "
+        "A `pre_event` trip occurs before the labeled fault onset; "
         "`late` means the first trip occurred after its labeled end.",
         "",
         "| Outcome | Episodes | Share |",

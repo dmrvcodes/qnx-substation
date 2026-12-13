@@ -19,6 +19,7 @@ To regenerate the narrated video on macOS, install `Pillow` from `dashboard/requ
 | Port of libiec61850 to QNX 8.0, R-SV and R-GOOSE | builds and exchanges messages on QNX; four commits are published in the [fork branch](https://github.com/dmrvcodes/libiec61850/tree/qnx-8-port), see [port](port/README.md) |
 | `protd` and `mu_sim` on separate QNX hosts | working over the process bus; 30,000 trips from 30,000 faults with no misses, with the collected latency and provenance limits in [the QNX verification report](results/qnx-30k-verification.md) |
 | Field-day model | 23 closed-loop core scenarios pass on a host; see [field-day report](results/field-day/REPORT.md) and [method](bench/field_day/README.md) |
+| PROTECT-90 tuning partition | Full 2,704-episode replay completed; 70% holdout remains sealed; see [tuning report](results/protect90-tuning-REPORT.md) and [evaluation protocol](eval/README.md) |
 | `mmsd` and held-out fault recordings | planned; see [eval](eval/README.md) for the metadata-only split protocol |
 
 ## Layout

@@ -108,9 +108,9 @@ SCENES = (
         "FIELD DAY AND DATA",
         "23 model scenarios pass; held-out replay is pending",
         "Closed-loop feeder and breaker model · PROTECT-90 simulated fault dataset",
-        "The closed-loop feeder model passed its expected decisions in 23 scenarios, but is not hardware-in-the-loop. Several modeled trips exceed three milliseconds. The 9,022-episode simulated fault dataset has a sealed 30/70 split; its single held-out replay is still pending.",
-        (Metric("23 / 23", "model expectations pass", TEAL), Metric("9,022", "simulated fault records", AMBER), Metric("30 / 70", "sealed tuning / holdout split", AMBER)),
-        ("The model is not COMTRADE replay or hardware-in-the-loop.", "Modelled trip latency reaches 5.5 ms; passing logic checks does not prove the 3 ms target.", "The single held-out replay is scheduled after the split and setting freeze."),
+        "All 23 model expectations pass; this is not hardware-in-the-loop. On the 30% tuning split, default 20 kV settings detected 1,385 of 2,704 simulated 90 kV faults; 984 were missed and 335 were late. Since the dataset has no normal events and a different voltage domain, settings stay frozen; the holdout remains sealed for one run.",
+        (Metric("23 / 23", "model expectations pass", TEAL), Metric("1,385 / 2,704", "tuning faults detected", AMBER), Metric("984 · 36.4%", "tuning faults missed", RED)),
+        ("335 late; 0 pre-event. All episodes are faults, so the dataset cannot measure false-trip selectivity.", "Modelled trip latency reaches 5.5 ms; passing logic checks does not prove the 3 ms target.", "Default 20 kV settings are frozen. The 70% holdout remains untouched for the scheduled single replay."),
         "field",
     ),
     Scene(
@@ -238,8 +238,8 @@ def render_scene(scene: Scene, index: int, path: Path) -> None:
     elif scene.layout == "field":
         draw_card(draw, (82, 390, 890, 560), scene.metrics[0].value, scene.metrics[0].label, TEAL, True)
         draw_card(draw, (950, 390, 1838, 560), scene.metrics[1].value, scene.metrics[1].label, AMBER, True)
-        draw_card(draw, (82, 610, 890, 780), scene.metrics[2].value, scene.metrics[2].label, AMBER, True)
-        draw_card(draw, (950, 610, 1838, 780), "MODEL LIMIT", scene.bullets[0], RED)
+        draw_card(draw, (82, 610, 890, 780), scene.metrics[2].value, scene.metrics[2].label, RED, True)
+        draw_card(draw, (950, 610, 1838, 780), "TUNING LIMIT", scene.bullets[0], AMBER)
         draw_card(draw, (82, 830, 1838, 980), "HELD-OUT EVALUATION", scene.bullets[2], AMBER)
 
     elif scene.layout == "verification":
