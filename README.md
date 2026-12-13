@@ -7,8 +7,7 @@ Work in progress for the QNX Global Hackathon (category: Open-Source Contributio
 The [problem and test rationale](docs/why-this-matters.md) cites CIGRE sources and distinguishes the simulated operator persona from field evidence.
 
 The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,020-fault runs and the station-bus flood experiment. A [standalone dashboard](dashboard/index.html) is generated from the collected CSVs with `python3 dashboard/build.py results/raw/hog-qnx-30k results/raw/hog-lin-30k`.
-The [narrated demo video](dashboard/final-demo.mp4) is under three minutes and describes the measured results and remaining limits. Its [script and scene list](docs/demo-script.md) are included. The [10-second dashboard clip](dashboard/demo.mp4) is a separate silent camera move across the saved benchmark dashboard.
-To regenerate the narrated video on macOS, install `Pillow` from `dashboard/requirements-video.txt` and `ffmpeg`, then run `python3 dashboard/render_final_demo.py`. The narration uses the built-in macOS `say` voice.
+The [demo scenario and script](docs/demo-script.md) lists the planned scenes, narration, and the measurements to show.
 
 ## Status
 

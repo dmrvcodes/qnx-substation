@@ -1,6 +1,6 @@
-# Narrated demo script
+# Demo scenario and voiceover script
 
-The rendered demo is `dashboard/final-demo.mp4`. It uses a built-in macOS English text-to-speech voice. The persona is fictional; all numbers below point to the tracked result documents. The voiceover distinguishes simulation and cloud evidence from certification or field validation.
+This is the planned scene list and narration, not a rendered video. The persona is fictional; all numbers below point to tracked result documents. The narration distinguishes simulation and cloud evidence from certification or field validation.
 
 ## Scenes
 
