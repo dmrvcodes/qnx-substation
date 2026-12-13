@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<SLM:system xmlns:SLM="http://www.qnx.com/schemas/slm">
+  <!-- SLM restarts the protection service after abnormal exit. Deploy the binary and key file first. -->
+  <SLM:component name="protd">
+    <SLM:command>/var/nightly/protd</SLM:command>
+    <SLM:args>--bind 10.61.2.196 --trip-to 10.61.2.180:10102 --priority 50 --cpu 2 --no-ar --csv /var/nightly/mmsd-kill-dayfinal-resilient-20261213-protd.csv --csv-trips-only --hist /var/nightly/mmsd-kill-dayfinal-resilient-20261213-protd-hist.csv --duration 120</SLM:args>
+    <SLM:envvar clear="login">SOCK=/pb</SLM:envvar>
+    <SLM:priority>50f</SLM:priority>
+    <SLM:runmask>4</SLM:runmask>
+    <SLM:stderr iomode="a">/var/nightly/mmsd-kill-dayfinal-resilient-20261213-protd.err</SLM:stderr>
+    <SLM:stdout iomode="a">/var/nightly/mmsd-kill-dayfinal-resilient-20261213-protd.out</SLM:stdout>
+    <SLM:repair backoff="2">restart</SLM:repair>
+  </SLM:component>
+  <!-- Station-bus MMS server; writes one validated setting to protd through QNX MsgSend. -->
+  <SLM:component name="mmsd">
+    <SLM:command>/var/nightly/mmsd</SLM:command>
+    <SLM:args>8102</SLM:args>
+    <SLM:priority>10f</SLM:priority>
+    <SLM:stderr iomode="a">/var/nightly/mmsd-kill-dayfinal-resilient-20261213-mmsd.log</SLM:stderr>
+    <SLM:stdout iomode="a">/var/log/mmsd.out</SLM:stdout>
+    <SLM:repair backoff="2">restart</SLM:repair>
+  </SLM:component>
+</SLM:system>

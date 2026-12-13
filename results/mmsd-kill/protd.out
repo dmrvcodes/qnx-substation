@@ -1,0 +1,2 @@
+protd summary (QNX): 242694 samples, per-sample time from packet pick-up to done (microseconds)
+  p50 6  p99 47  p99.9 68  p99.99 98  max 125

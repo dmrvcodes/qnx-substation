@@ -38,3 +38,7 @@ Two things in the cycle are there for a reason. The relay keeps a trip latched u
 The same closed loop runs against `relay-linux` (`TARGET=linux bench/stress/hog_test.sh NAME SECONDS HOG`; HOG is `0`, a priority, `other` or `flood[:threads]`, a UDP flood from `ws` onto the relay's station-bus address). QNX and Linux side by side, quiet and under load: [`../results/linux-vs-qnx.txt`](../results/linux-vs-qnx.txt).
 
 `hog_test.sh` refuses to start if either QNX machine already runs `protd`, `mu_sim`, or `cpuhog`; complete the other run first.
+
+## MMS settings and process recovery
+
+`stress/mmsd_kill_test.sh NAME` uses the IEC 61850 client from `ws` to write a valid pickup over the QNX station bus, verifies that an out-of-range write is rejected, kills `mmsd` while a QNX fault series is active, and checks that SLM restarts the MMS process while `protd` remains the same live process. It collects the trip series and verifies every outcome. The script starts SLM with a temporary test configuration; it does not install boot-time SLM configuration. Results are recorded in [`../results/mmsd-kill-REPORT.md`](../results/mmsd-kill-REPORT.md).

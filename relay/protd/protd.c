@@ -12,6 +12,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>
+#include <math.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdatomic.h>
@@ -35,6 +36,12 @@
 #include "relay/relay_core.h"
 #include "util.h"
 #include "wire.h"
+#ifdef __QNXNTO__
+#include <sys/dispatch.h>
+#include <sys/neutrino.h>
+
+#include "settings_ipc.h"
+#endif
 
 #define LOG_CAP 65536u    /* event records between two reports: a ring, the reporting thread empties it every second */
 #define HIST_US 16384u    /* latency histogram: 1 us buckets, the last one counts everything above */
@@ -60,6 +67,12 @@ typedef struct {
 typedef struct {
     relay_config_t cfg;
     relay_core_t core;
+#ifdef __QNXNTO__
+    _Atomic unsigned settings_state; /* 0 idle, 1 request pending, 2 applied */
+    float settings_request;
+    float settings_applied;
+    int settings_result;
+#endif
     uint32_t wrap; /* samples per second: smpCnt wraps here */
 
     RSession sv_sess;
@@ -105,6 +118,10 @@ typedef struct {
 } protd_t;
 
 static volatile sig_atomic_t g_stop;
+
+#ifdef __QNXNTO__
+static void apply_pending_settings(protd_t *p);
+#endif
 
 static void on_signal(int sig)
 {
@@ -172,6 +189,9 @@ static bool send_if_changed(protd_t *p, const relay_outputs_t *out, uint64_t *se
 static void step_and_send(protd_t *p, const relay_sample_t *s, uint16_t cnt, uint32_t extra_events, uint64_t gap_ticks,
                           bool real)
 {
+#ifdef __QNXNTO__
+    apply_pending_settings(p);
+#endif
     relay_outputs_t out;
     relay_core_step(&p->core, s, &out);
     const uint64_t step_ticks = plat_ticks();
@@ -287,6 +307,86 @@ static void pos_listener(GooseSubscriber subscriber, void *parameter)
                                              : RELAY_BREAKER_UNKNOWN;
     atomic_fetch_add_explicit(&p->n_positions, 1, memory_order_relaxed);
 }
+
+#ifdef __QNXNTO__
+/* The MMS process is outside the trip process. Settings are validated here and handed to the
+ * sample thread, which applies them between samples. */
+static void *settings_main(void *arg)
+{
+    protd_t *p = arg;
+    while (!g_stop) {
+        name_attach_t *attach = name_attach(NULL, PROTD_SETTINGS_SERVICE, 0);
+        if (attach == NULL) {
+            if (!g_stop) fprintf(stderr, "protd: cannot register %s: %s\n",
+                                 PROTD_SETTINGS_SERVICE, strerror(errno));
+        } else {
+            fprintf(stderr, "protd: settings IPC registered as %s\n", PROTD_SETTINGS_SERVICE);
+
+            while (!g_stop) {
+                protd_settings_request_t request;
+                const int rcvid = MsgReceive(attach->chid, &request, sizeof request, NULL);
+                if (rcvid == -1) {
+                    if (errno == EINTR) continue;
+                    if (!g_stop) fprintf(stderr, "protd: settings MsgReceive failed: %s\n",
+                                         strerror(errno));
+                    break;
+                }
+                if (rcvid == 0) continue;
+                if (request.version != PROTD_SETTINGS_VERSION ||
+                    request.command != PROTD_SETTINGS_SET_TIMED_PHASE_PICKUP ||
+                    !isfinite(request.value_a) || request.value_a < 480.0f || request.value_a > 4000.0f) {
+                    MsgError(rcvid, EINVAL);
+                    continue;
+                }
+                if (atomic_load_explicit(&p->settings_state, memory_order_acquire) != 0u) {
+                    MsgError(rcvid, EBUSY);
+                    continue;
+                }
+
+                p->settings_request = request.value_a;
+                atomic_store_explicit(&p->settings_state, 1u, memory_order_release);
+                while (!g_stop && atomic_load_explicit(&p->settings_state, memory_order_acquire) == 1u) {
+                    const struct timespec wait = { .tv_sec = 0, .tv_nsec = 1000000 };
+                    nanosleep(&wait, NULL);
+                }
+                if (g_stop) {
+                    MsgError(rcvid, ECANCELED);
+                    break;
+                }
+
+                const protd_settings_response_t response = { .applied_value_a = p->settings_applied };
+                const int status = p->settings_result;
+                atomic_store_explicit(&p->settings_state, 0u, memory_order_release);
+                if (status != 0) MsgError(rcvid, status);
+                else MsgReply(rcvid, 0, &response, sizeof response);
+            }
+
+            name_detach(attach, 0);
+        }
+        if (!g_stop) {
+            const struct timespec retry_wait = { .tv_sec = 0, .tv_nsec = 100000000 };
+            nanosleep(&retry_wait, NULL);
+        }
+    }
+    return NULL;
+}
+
+static void apply_pending_settings(protd_t *p)
+{
+    if (atomic_load_explicit(&p->settings_state, memory_order_acquire) != 1u) return;
+
+    /* Only this setting can be changed over IPC; sample timing and derived state stay intact. */
+    const float value = p->settings_request;
+    if (!isfinite(value) || value < 480.0f || value > 4000.0f) {
+        p->settings_result = EINVAL;
+    } else {
+        p->core.cfg.timed_phase.pickup_a = (double)value;
+        p->settings_applied = value;
+        p->settings_result = 0;
+    }
+    atomic_store_explicit(&p->settings_state, 2u, memory_order_release);
+}
+#endif
 
 /* ---------------------------------------------------------------------------------------------
  * The real-time thread
@@ -715,10 +815,21 @@ int main(int argc, char **argv)
     if (setup(&p, &args) != 0) {
         return 1;
     }
+#ifdef __QNXNTO__
+    atomic_init(&p.settings_state, 0u);
+#endif
     fprintf(stderr, "protd: %s, SV on %s:%d, position on %s:%d, trip to %s:%d, %u samples/s\n", plat_name(), args.bind,
             args.sv_port, args.bind, args.pos_port, args.trip_host, args.trip_port, (unsigned)p.wrap);
 
     pthread_t rt;
+#ifdef __QNXNTO__
+    pthread_t settings;
+    if (pthread_create(&settings, NULL, settings_main, &p) == 0) {
+        pthread_detach(settings);
+    } else {
+        fprintf(stderr, "protd: warning: cannot start settings IPC; MMS writes are unavailable\n");
+    }
+#endif
     if (pthread_create(&rt, NULL, rt_main, &p) != 0) {
         fprintf(stderr, "protd: cannot start the sample thread\n");
         return 1;

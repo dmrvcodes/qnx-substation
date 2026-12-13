@@ -87,7 +87,7 @@ The QNX clock starts at 1 January 1970 after every boot and the image has no NTP
 Facts from the QNX AMI technotes that the project uses:
 
 - the writable partition (`/dev/nvme0t178` union-mounted at `/`) is small; keep binaries small or attach a data volume;
-- `/var/start_script.sh` and `/etc/slm/slm.conf` are picked up at boot, so the relay starts under SLM;
+- `/var/start_script.sh` is picked up at boot to create the second `io-sock`; SLM is installed but no SLM manager is started automatically and `/etc/slm/slm.conf` is absent;
 - `/dev/bpf` is present (raw Ethernet for local GOOSE tests).
 
 ### Process bus in its own network stack
@@ -98,14 +98,14 @@ On boot the image starts one `io-sock` that owns both interfaces. [`qnx/start_sc
 ./stand/stand.sh qnx-install relay-qnx   # once per machine; takes effect on the next boot
 ```
 
-Programs pick the stack with `SOCK`: the default (`/dev/socket`) is the station bus with SSH and MMS, `SOCK=/pb` is the process bus (`SOCK=/pb ifconfig`, `SOCK=/pb ping 10.61.2.1`). Both stacks are separate processes, so a crash or flood in one leaves the other running. The boot log is `/tmp/stack2.log`; `touch /var/no_stack2` skips the split on the next boot.
+Programs pick the stack with `SOCK`: the default (`/dev/socket`) is the station bus with SSH and MMS, `SOCK=/pb` is the process bus (`SOCK=/pb ifconfig`, `SOCK=/pb ping 10.61.2.1`). A station-bus UDP flood was tested while the protection loop ran on the process bus; the trip tail stayed near 1.1 ms. The separate-stack crash scenario has not been run. The boot log is `/tmp/stack2.log`; `touch /var/no_stack2` skips the split on the next boot.
 
 Two things were learned the hard way:
 
 - The interface has to be taken down (`ifconfig ena1 down`) before it is detached with `umount /dev/io-sock/devs-ena.so/ena1`. Detaching a running ENA device left it unusable: the second stack attached it, but the ENA admin queue never completed a command, so no IO queues were created and the interface never reached `RUNNING`.
 - The second stack needs `-m pci` (Plug and Play) so that it attaches the one NIC the first stack no longer holds; with `qnxdev=` and no PnP module it silently created nothing.
 
-`qnx/slm-relay.xml` is an SLM component definition for the relay process: it sets QNX FIFO priority 50, CPU mask 2, `/pb` socket namespace, logs, and restart-on-abnormal-exit with backoff. It is a deployable configuration example; it has not yet been installed as the AMI's system SLM configuration or tested with `slmctl restart` on a rebooted instance.
+`qnx/slm-relay.xml` is an SLM component definition for `protd` and `mmsd`: it sets QNX FIFO priorities, CPU mask 2, `/pb` socket namespace for protection, logs, and restart-on-abnormal-exit with backoff. The AMI includes `/usr/sbin/slm` and its runtime libraries, but no boot configuration or active SLM manager. The test starts SLM manually with this file; boot-time supervision remains unconfigured.
 
 ### QNX SDP on ws
 

@@ -1,0 +1,17 @@
+1 chunk(s); faults injected 1140, trips measured 1140, missed 0
+mu-qnx: fault inception to first trip message (includes the 1 ms detection window) (1140 values, us)
+  min 1030  p50 1032  p99 1046  p99.9 1066  p99.99 1076  p99.9999 1076  max 1076
+same, minus the 1000 us detection window (1140 values, us)
+  min 30  p50 32  p99 46  p99.9 66  p99.99 76  p99.9999 76  max 76
+protd, per trip: packet picked up to trip message sent (1140 values, us)
+  min 42  p50 49  p99 84  p99.9 104  p99.99 114  p99.9999 114  max 114
+protd, per trip: packet picked up to end of the protection step (1140 values, us)
+  min 5  p50 6  p99 13  p99.9 18  p99.99 26  p99.9999 26  max 26
+protd events: 2 waits over 1 ms for a sample, 0 samples over 200 us from pick-up to done, 0 samples filled in after a loss
+  wait before sample 239695: 1290 us
+  wait before sample 197307: 1192 us
+protd, every sample: from picking up the packet to the end of its processing (242694 samples, us)
+  p50 6  p99 47  p99.9 68  p99.99 98  p99.9999 125  max 125   (1 us buckets; the last bucket counts everything of 4096 us and more)
+--- relay/protd.out
+protd summary (QNX): 242694 samples, per-sample time from packet pick-up to done (microseconds)
+  p50 6  p99 47  p99.9 68  p99.99 98  max 125

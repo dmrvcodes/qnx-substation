@@ -16,4 +16,4 @@ The full tuning partition was evaluated on 2026-12-13 after the waveform archive
 
 For the one held-out replay, use `relay_config_default()` from [`relay_config.c`](../relay/core/src/relay_config.c) and the open-loop behavior in [`replay_core.c`](replay_core.c). Do not tune against holdout output. The frozen configuration source SHA-256 is `b57b3cca1f3fc20e204da2f8fda30e62d25ea1bc16d1d58f37da7e5c0056da5e`; the ID split SHA-256 is `29a4e55cce3acfacef6a38dcbd58e9506bfe4e0e09386dae6fb2152cd9cf54fb`.
 
-The annotated Git tag `settings-frozen` identifies the commit used for the holdout run. The holdout remains sealed until the scheduled single replay on 2026-12-14.
+The annotated Git tag `settings-frozen` identifies commit `82d29fe`, used for the one-time holdout replay on 2026-12-13. No settings were changed after the freeze.

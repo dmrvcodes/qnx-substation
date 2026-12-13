@@ -1,0 +1,3 @@
+killed mmsd PID 8876051 during the fault series
+protd remained alive as PID 8876050 after mmsd SIGKILL
+SLM restarted mmsd as PID 9035789

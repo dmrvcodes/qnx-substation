@@ -1,0 +1,1 @@
+MMS write accepted: QNXSubstationRelay/PTOC1.StrVal.setMag.f = 600.0 A

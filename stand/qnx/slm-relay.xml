@@ -11,4 +11,13 @@
     <SLM:stdout iomode="a">/var/log/protd.out</SLM:stdout>
     <SLM:repair backoff="2">restart</SLM:repair>
   </SLM:component>
+  <!-- Station-bus MMS server; writes one validated setting to protd through QNX MsgSend. -->
+  <SLM:component name="mmsd">
+    <SLM:command>/var/nightly/mmsd</SLM:command>
+    <SLM:args>8102</SLM:args>
+    <SLM:priority>10f</SLM:priority>
+    <SLM:stderr iomode="a">/var/log/mmsd.err</SLM:stderr>
+    <SLM:stdout iomode="a">/var/log/mmsd.out</SLM:stdout>
+    <SLM:repair backoff="2">restart</SLM:repair>
+  </SLM:component>
 </SLM:system>

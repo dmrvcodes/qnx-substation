@@ -12,7 +12,8 @@ This is the planned scene list and narration, not a rendered video. The persona 
 | Verification run | 30,000 trips from 30,000 faults, no misses; maximum 1,327 µs; receive-gap anomalies disclosed |
 | SV loss regression | 0 misses with bounded concealment versus 35 without it, across 600 deterministic events |
 | Load and isolation | QNX CPU and station-bus flood results, Linux default and IRQ-pinned flood results, with small sample counts stated |
-| Field day and data | 23/23 model expectations pass; tuning partition's misses disclosed; default 20 kV settings frozen; sealed 70% holdout pending |
+| MMS recovery | Valid and invalid settings, `mmsd` `SIGKILL`, SLM restart, unchanged `protd` PID, and fault-series result |
+| Field day and data | 23/23 model expectations pass; both accelerated 24-hour profiles trip 10/10 faults with no false trip or breaker-failure events; tuning and single holdout results disclosed with domain limits |
 | Close | GPL-3.0 repository and prepared upstream patch branch; no certification claim |
 
 ## Voiceover
@@ -23,8 +24,10 @@ This is the planned scene list and narration, not a rendered video. The persona 
 4. A verification run after the SV-loss fix completed 30,000 faults, 30,000 trips, and zero misses. Maximum fault-to-trip was 1,327 microseconds. Four packet waits exceeded one millisecond; relay processing peaked at 149 microseconds.
 5. In 600 events with one lost SV packet every 400 samples, bounded interpolation missed zero faults. With concealment disabled, it missed 35. This covers one deterministic pattern, not arbitrary bursts.
 6. Under CPU load, QNX delivered 1,140 of 1,140 trips with the process-bus stack above the busy threads. During station-bus flooding, QNX's tail stayed near 1.1 milliseconds. Linux tails grew in two default runs; IRQ pinning reduced one run to 1.056 milliseconds. Samples were limited.
-7. All 23 model expectations pass; this is not hardware-in-the-loop. On the 30% tuning split, default 20 kV settings detected 1,385 of 2,704 simulated 90 kV faults; 984 were missed and 335 were late. Since the dataset has no normal events and a different voltage domain, settings stay frozen; the holdout remains sealed for one run.
-8. The public GPL-3.0 repository contains the QNX port, protection core, scenarios, measurements, and reproduction steps. The upstream patch is prepared on a public branch. No certification or live-substation validation is claimed.
+7. All 23 model expectations pass; this is not hardware-in-the-loop. On the 30% tuning split, default 20 kV settings detected 1,385 of 2,704 simulated 90 kV faults; 984 were missed and 335 were late. The single holdout replay detected 3,186/6,318 simulated 90 kV faults (50.43%), with 824 late (13.04%), 2,308 missed (36.53%), and zero pre-event trips. Since the dataset has no normal events and differs from the 20 kV setting domain, these are cross-domain diagnostics, not compliance evidence; settings stayed frozen. Full results are in [`results/protect90-holdout-REPORT.md`](../results/protect90-holdout-REPORT.md).
+8. The accelerated 24-hour reduced-order model processed 345.6 million samples on each platform. QNX and Linux each tripped all 10 scheduled faults with no false trip edges or breaker failures. This is not a hardware-in-the-loop run; see [`results/field-day/DAY-REPORT.md`](../results/field-day/DAY-REPORT.md).
+9. SLM restarted `mmsd` after `SIGKILL` while `protd` kept its PID; 1,140/1,140 faults tripped with no misses. A valid setting worked before and after restart, and an out-of-range setting was rejected. The settings worker recovered from two observed `MsgReceive` errors by re-registering. See [`results/mmsd-kill-REPORT.md`](../results/mmsd-kill-REPORT.md).
+10. The public GPL-3.0 repository contains the QNX port, protection core, scenarios, measurements, and reproduction steps. The upstream patch is prepared on a public branch. No certification or live-substation validation is claimed.
 
 ## Source results
 
@@ -32,5 +35,7 @@ This is the planned scene list and narration, not a rendered video. The persona 
 - [30,000-fault QNX verification and provenance notes](../results/qnx-30k-verification.md)
 - [Sampled-value-loss regression](../relay/protd/test/sv_loss_test.sh)
 - [23-scenario model field day](../results/field-day/REPORT.md)
+- [Accelerated 24-hour QNX/Linux model profile](../results/field-day/DAY-REPORT.md)
+- [QNX MMS settings and SLM recovery](../results/mmsd-kill-REPORT.md)
 - [PROTECT-90 tuning partition](../results/protect90-tuning-REPORT.md)
 - [PROTECT-90 evaluation protocol and sealed split](../eval/README.md)

@@ -1,0 +1,4 @@
+mmsd: listening on station bus TCP 8102; writable object QNXSubstationRelay/PTOC1.StrVal.setMag.f (480..4000 A)
+mmsd: relay applied timed phase pickup 600.0 A via MsgSend
+mmsd: listening on station bus TCP 8102; writable object QNXSubstationRelay/PTOC1.StrVal.setMag.f (480..4000 A)
+mmsd: relay applied timed phase pickup 700.0 A via MsgSend
