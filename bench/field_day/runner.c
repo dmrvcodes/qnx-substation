@@ -31,10 +31,17 @@ int main(int argc, char **argv)
     }
     const uint64_t bad_samples = strtoull(argv[11], NULL, 10);
     const uint64_t event_start = 200;
-    if (strcmp(kind, "fault") == 0) {
+    if (strcmp(kind, "fault") == 0 || strcmp(kind, "developing") == 0) {
         f.physical_fault = true;
         f.fault_start = event_start;
         f.fault_end = event_start + duration;
+        if (strcmp(kind, "developing") == 0) {
+            f.develop_at = event_start + 160;
+            f.develop_phases = 7u;
+        }
+    } else if (strcmp(kind, "harmonic") == 0) {
+        f.load_h5_ratio = 0.1;
+        f.load_h7_ratio = 0.1;
     } else if (strcmp(kind, "motor") == 0) {
         f.motor_start = event_start;
         f.motor_end = event_start + duration;
@@ -45,7 +52,9 @@ int main(int argc, char **argv)
         fprintf(stderr, "unknown kind: %s\n", kind);
         return 2;
     }
-    for (uint64_t n = 0; n < 6000; n++) {
+    const uint64_t total_samples = event_start + duration + 4000 > 6000 ?
+        event_start + duration + 4000 : 6000;
+    for (uint64_t n = 0; n < total_samples; n++) {
         f.rig.quality = !(bad_samples > 0 && n >= event_start && n < event_start + bad_samples);
         feeder_step(&f);
     }

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -89,7 +90,11 @@ def main() -> None:
         "# Field day: reduced-order 20 kV feeder model",
         "",
         f"Generated: {dt.datetime.now(dt.timezone.utc).isoformat()}",
-        f"Commit: `{revision}`",
+        f"Base commit: `{revision}`",
+        "Model input SHA-256: " + ", ".join(
+            f"`{path.name}` `{hashlib.sha256(path.read_bytes()).hexdigest()}`"
+            for path in (ROOT / "relay/core/test/feeder.h", ROOT / "bench/field_day/runner.c", args.scenarios)
+        ),
         f"Scenario file: `{args.scenarios.relative_to(ROOT)}`",
         f"Result: **{passed}/{len(cases)} PASS**",
         "",

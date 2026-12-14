@@ -5,6 +5,7 @@
   "scenarios": [
     {"id":"load_nominal","kind":"load","load_a":200,"expect":{"trip":false}},
     {"id":"load_high","kind":"load","load_a":450,"expect":{"trip":false}},
+    {"id":"load_harmonics_5_7","kind":"harmonic","load_a":450,"duration_ms":500,"expect":{"trip":false}},
     {"id":"motor_start_light","kind":"motor","motor_a":1000,"duration_ms":500,"expect":{"trip":false}},
     {"id":"motor_start_heavy","kind":"motor","motor_a":1800,"duration_ms":500,"expect":{"trip":false}},
     {"id":"transformer_inrush_light","kind":"inrush","inrush_a":900,"duration_ms":300,"expect":{"trip":false,"harm":true}},
@@ -19,12 +20,15 @@
     {"id":"phase_ac","kind":"fault","phases":5,"distance":0.1,"duration_ms":150,"expect":{"trip":true}},
     {"id":"resistive_ground","kind":"fault","phases":1,"distance":0.5,"resistance_ohm":1,"duration_ms":500,"expect":{"trip":true}},
     {"id":"resistive_phase","kind":"fault","phases":3,"distance":0.5,"resistance_ohm":2,"duration_ms":500,"expect":{"trip":true}},
+    {"id":"high_resistance_ground_50ohm","kind":"fault","phases":1,"distance":0.5,"resistance_ohm":50,"load_a":0,"duration_ms":3500,"max_trip_ms":3000,"expect":{"trip":true}},
+    {"id":"developing_ground_to_three_phase","kind":"developing","phases":1,"distance":0.1,"duration_ms":500,"expect":{"trip":true}},
     {"id":"ct_saturation","kind":"fault","phases":7,"distance":0,"ct_knee_a":5000,"duration_ms":200,"expect":{"trip":true}},
     {"id":"breaker_stuck","kind":"fault","phases":7,"distance":0,"breaker_stuck":true,"duration_ms":500,"expect":{"trip":true,"bf":true}},
     {"id":"sv_bad_then_recovers","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":500,"max_trip_ms":100,"expect":{"trip":true,"blocked":true}},
     {"id":"sv_bad_short_fault","kind":"fault","phases":7,"distance":0,"bad_samples":80,"duration_ms":15,"expect":{"trip":false,"blocked":true}},
     {"id":"self_clearing_ground_reclose","kind":"fault","phases":1,"distance":0.1,"autoreclose":true,"duration_ms":100,"expect":{"trip":true,"close":true,"lockout":false}},
     {"id":"persistent_ground_lockout","kind":"fault","phases":1,"distance":0.1,"autoreclose":true,"duration_ms":1400,"expect":{"trip":true,"close":true,"lockout":true}},
+    {"id":"persistent_phase_lockout","kind":"fault","phases":3,"distance":0.1,"autoreclose":true,"duration_ms":1400,"expect":{"trip":true,"close":true,"lockout":true}},
     {"id":"invalid_sv_no_fault","kind":"quality","bad_samples":80,"duration_ms":20,"expect":{"trip":false,"blocked":true}}
   ]
 }

@@ -19,6 +19,10 @@ typedef struct {
     double fault_resistance_ohm;
     double source_xr;
     double ct_knee_a;         /* 0 disables CT saturation; soft-knee approximation */
+    double load_h5_ratio;
+    double load_h7_ratio;
+    uint64_t develop_at;       /* change faulted phases at this sample, UINT64_MAX disables it */
+    unsigned develop_phases;
     uint64_t motor_start, motor_end;
     double motor_start_rms;
     uint64_t inrush_start, inrush_end;
@@ -51,6 +55,7 @@ static inline void feeder_init(feeder_t *f, const relay_config_t *cfg)
     f->inrush_start = f->inrush_end = UINT64_MAX;
     f->fault_start = UINT64_MAX;
     f->fault_end = UINT64_MAX;
+    f->develop_at = UINT64_MAX;
     f->open_delay = 240; /* 60 ms at 4000 samples/s */
     f->close_delay = 320;
     f->report_position = true;
@@ -79,10 +84,20 @@ static inline void feeder_step(feeder_t *f)
     for (unsigned p = 0; p < 3; p++) {
         double rms = 0.0;
         if (f->pos == RELAY_BREAKER_CLOSED) {
-            rms = (fault_on && ((f->fault_phases >> p) & 1u)) ? fault_rms : f->load_rms;
+            const unsigned phases = n >= f->develop_at ? f->develop_phases : f->fault_phases;
+            rms = (fault_on && ((phases >> p) & 1u)) ? fault_rms : f->load_rms;
         }
         v[p] = rig_sine(rms * RIG_SQRT2, n, rig_phase_shift(p));
-        if (f->physical_fault && f->pos == RELAY_BREAKER_CLOSED && fault_on && ((f->fault_phases >> p) & 1u) &&
+        if (f->pos == RELAY_BREAKER_CLOSED && f->load_h5_ratio > 0.0) {
+            v[p] += rig_sine(f->load_rms * f->load_h5_ratio * RIG_SQRT2,
+                             5 * n, 5.0 * rig_phase_shift(p));
+        }
+        if (f->pos == RELAY_BREAKER_CLOSED && f->load_h7_ratio > 0.0) {
+            v[p] += rig_sine(f->load_rms * f->load_h7_ratio * RIG_SQRT2,
+                             7 * n, 7.0 * rig_phase_shift(p));
+        }
+        const unsigned phases = n >= f->develop_at ? f->develop_phases : f->fault_phases;
+        if (f->physical_fault && f->pos == RELAY_BREAKER_CLOSED && fault_on && ((phases >> p) & 1u) &&
             f->source_xr > 0.0) {
             const double seconds = (double)(n - f->fault_start) / 4000.0;
             const double tau = f->source_xr / (2.0 * RIG_PI * 50.0);

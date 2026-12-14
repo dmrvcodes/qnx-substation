@@ -53,8 +53,23 @@ manual tuning on Linux.
 Limits: one run per cell for the CPU load, two or three for the flood; a stock kernel, not PREEMPT_RT; AWS
 gives no hardware timestamps and no PTP, so the times are measured on one machine's clock (mu-qnx).
 
-Provenance: protd and cpuhog on relay-linux were cross-built on ws in ~/build/relay-linux-aarch64 from a copy of
-the sources (~/qnx-baseline-src) taken around the first commit; since then protd.c differs only in the writer
-of the --hist file. The build script cannot reuse that directory for the current tree (CMake cache from the
-other source path). Rebuild from the tagged commit and repeat the quiet 60 s run before the final report
-quotes these numbers.
+Original-run provenance: protd and cpuhog on relay-linux were cross-built on ws in
+~/build/relay-linux-aarch64 from ~/qnx-baseline-src, a copy taken around the first commit. The original
+QNX/Linux table above therefore compares different source revisions. Keep its stress and flood rows as
+exploratory measurements, not a tagged-build comparison.
+
+Tagged Linux quiet rerun, 2026-12-14
+-------------------------------------
+Source: exact git archive of v1.0 (b91d8f398ec3f2347cdee3f2fadb90f6e0d02979), unpacked into
+~/qnx-v1 on ws. The prior CMake build directory was removed before ./relay/build.sh linux.
+Linux protd SHA-256: d518dfdb2f9be849b64d6d1b2935f1be391689bdfc5751cd1fbb1
+Command: TARGET=linux bench/stress/hog_test.sh tagged-quiet-20261214 60 0
+Result: 1,140 faults injected, 1,140 trips, 0 missed; fault-to-trip p50 1043 us, p99 1049 us,
+p99.99 1052 us, max 1052 us. Packet-to-trip p50 35 us, p99.99 61 us, max 61 us.
+Raw local archive (ignored by Git): results/raw/hog-tagged-quiet-20261214/.
+mu.csv SHA-256: fa3d688326272ed899b483e07bbf20ec64a812bd88861850bfcd5b9a1fa491fd
+protd.csv SHA-256: 3a3a42b871f29802978503723d6c6b826f02a44b00f076fbaa2113e41034e068
+
+The tagged rerun confirms 0 misses and a quiet Linux tail below the 3 ms project target. It is one
+60-second run, not a full matched rerun of the QNX/Linux stress and flood matrix. The original table's
+QNX figures and stress/flood conclusions retain their original provenance and sample-size limits.

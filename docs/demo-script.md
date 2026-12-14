@@ -4,17 +4,19 @@ This is the planned scene list and narration, not a rendered video. The persona 
 
 ## Scenes
 
-| Scene | On screen |
-|---|---|
-| Problem | Fictional utility protection engineer; repeatable checks after relay updates |
-| Closed loop | QNX merging-unit simulator, process-bus R-SV, protection core, R-GOOSE breaker simulator; separate station and process `io-sock` instances |
-| Matched baseline | 30,020 QNX and Linux faults on matching AWS instance types; dashboard and latency statistics |
-| Verification run | 30,000 trips from 30,000 faults, no misses; maximum 1,327 µs; receive-gap anomalies disclosed |
-| SV loss regression | 0 misses with bounded concealment versus 35 without it, across 600 deterministic events |
-| Load and isolation | QNX CPU and station-bus flood results, Linux default and IRQ-pinned flood results, with small sample counts stated |
-| MMS recovery | Valid and invalid settings, `mmsd` `SIGKILL`, SLM restart, unchanged `protd` PID, and fault-series result |
-| Field day and data | 23/23 model expectations pass; both accelerated 24-hour profiles trip 10/10 faults with no false trip or breaker-failure events; tuning and single holdout results disclosed with domain limits |
-| Close | GPL-3.0 repository and prepared upstream patch branch; no certification claim |
+| Time | Scene | On screen |
+|---|---|---|
+| 0:00–0:15 | Problem | Fictional utility protection engineer; repeatable checks after relay updates |
+| 0:15–0:35 | Closed loop | QNX merging-unit simulator, process-bus R-SV, protection core, R-GOOSE breaker simulator; separate station and process `io-sock` instances |
+| 0:35–0:55 | Matched baseline | 30,020 QNX and Linux faults on matching AWS instance types; dashboard and latency statistics |
+| 0:55–1:10 | Verification run | 30,000 trips from 30,000 faults, no misses; maximum 1,327 µs; receive-gap anomalies disclosed |
+| 1:10–1:25 | SV loss regression | 0 misses with bounded concealment versus 35 without it, across 600 deterministic events |
+| 1:25–1:45 | Load and isolation | QNX CPU and station-bus flood results, Linux default and IRQ-pinned flood results, with small sample counts stated |
+| 1:45–2:00 | MMS recovery | Valid and invalid settings, `mmsd` `SIGKILL`, SLM restart, unchanged `protd` PID, and fault-series result |
+| 2:00–2:45 | Field day and data | 23/23 model expectations pass; both accelerated 24-hour profiles trip 10/10 faults with no false trip or breaker-failure events; tuning and single holdout results disclosed with domain limits |
+| 2:45–3:00 | Close | GPL-3.0 repository and prepared upstream patch branch; no certification claim |
+
+The voiceover is 420 words. At 140 words per minute it runs approximately 3:00; rehearse to these scene boundaries and trim or slow the field-day section to fit. The timings are an edit plan, not a recorded duration.
 
 ## Voiceover
 
