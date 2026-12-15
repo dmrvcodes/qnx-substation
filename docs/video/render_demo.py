@@ -27,6 +27,7 @@ CAP = ROOT / "results/raw/capture-20261215"
 MMSD = ROOT / "results/raw/mmsd-kill-capture-20261215"
 FLOOD = ROOT / "results/raw/hog-capture-flood-20261215"
 W, H, FPS = 1920, 1080, 20
+BUILD_REV = "73518a4"
 LEAD, TAIL = 0.8, 1.3  # silence before and after the narration in each scene
 
 BG, PANEL, TEXT, GREY = (15, 27, 45), (23, 38, 61), (236, 241, 248), (150, 170, 192)
@@ -36,8 +37,8 @@ TERM_BG, TERM_BAR, TERM_LINE = (8, 14, 24), (30, 46, 70), (60, 80, 110)
 
 SANS = "/System/Library/Fonts/Helvetica.ttc"
 MONO = "/System/Library/Fonts/Menlo.ttc"
-F = {n: ImageFont.truetype(SANS, s) for n, s in dict(huge=84, h1=64, h2=52, body=44, small=36, tiny=32).items()}
-M = {n: ImageFont.truetype(MONO, s) for n, s in dict(term=34, mid=38, big=56, corner=26).items()}
+F = {n: ImageFont.truetype(SANS, s) for n, s in dict(huge=88, h1=68, h2=56, body=48, small=40, tiny=36).items()}
+M = {n: ImageFont.truetype(MONO, s) for n, s in dict(term=38, mid=42, big=56, corner=30).items()}
 
 
 class Ctx:
@@ -237,8 +238,8 @@ def scene_series(t, dur):
     mu_rows = [r.split(",") for r in (CAP / "a/one_mu.csv").read_text().strip().splitlines()[1:]]
     pd_rows = [r.split(",") for r in (CAP / "a/one_protd.csv").read_text().strip().splitlines()[1:]]
     m = re.search(r"(\d+) faults injected, (\d+) trips measured, (\d+) missed", mu_out)
-    cmd_m = "$ SOCK=/pb ./mu_sim --faults 3 --interval-ms 1500 …"
-    cmd_p = "$ SOCK=/pb ./protd --csv-trips-only …"
+    cmd_m = "$ ./mu_sim --faults 3 …"
+    cmd_p = "$ ./protd --csv-trips-only …"
     left = [(typed(cmd_m, u, 0.04, 0.14), TEXT)]
     if u > 0.20:
         left.append((f"faults {m.group(1)}   trips {m.group(2)}   missed {m.group(3)}", GREEN))
@@ -268,7 +269,7 @@ def scene_series(t, dur):
         if s > 0.95:
             d.ellipse((tr - 18, y - 18, tr + 18, y + 18), fill=AMBER)
             d.text((tr - 330, y - 96), f"first trip message: {lat:.0f} µs", font=F["body"], fill=AMBER)
-        pill(d, (W - 640, 596), "Illustration, drawn from the first row", GREY, fnt=F["tiny"])
+        pill(d, (W - 720, 596), "Illustration, drawn from the first row", GREY, fnt=F["tiny"])
     if u > 0.78:
         lo = min(float(r[2]) for r in mu_rows)
         hi = max(float(r[2]) for r in mu_rows)
@@ -280,71 +281,75 @@ def scene_series(t, dur):
 
 def scene_port(t, dur):
     u = t / dur
+    raw = (CAP / "port/exchange.log").read_text()
+    sv = raw.split("=== sv_sub")[1].split("===")[0]
+    gs = raw.split("=== goose_sub")[1]
+    n_sv = raw.count("Received SV message")
+    n_go = gs.count("message is valid")
+    sv_msgs = re.findall(r"svID=\((\w+)\)\s+smpCnt: (\d+)\s+confRev: \d+\s+DATA\[0\]: ([\d.]+)", sv)
+    go_msgs = re.findall(r"stNum: (\d+) sqNum: (\d+)", gs)
     im, d = base("The contribution: libiec61850 on QNX")
     chain = ["libiec61850\n(upstream)", "QNX 8.0\nchanges", "R-SV / R-GOOSE\nrun on QNX", "APDU length\nfix",
-             "Upstream\npull request"]
+             f"Upstream PR\n{Ctx.pr_status}"]
     marks = [0.02, 0.08, 0.26, 0.47, 0.75]
     for i, txt in enumerate(chain):
         a = max(seg(u, marks[i], marks[i] + 0.04), 0.12)
         x = 60 + i * 366
-        box(d, (x, 120, x + 330, 250), txt, fnt=F["small"], outline=AMBER if i == 4 else GREEN, a=a)
+        box(d, (x, 110, x + 330, 250), txt, fnt=F["tiny"], outline=AMBER if i == 4 else GREEN, a=a)
         if i < 4:
-            arrow(d, (x + 336, 185), (x + 364, 185), mix(BLUE, a), 4)
+            arrow(d, (x + 336, 180), (x + 364, 180), mix(BLUE, a), 4)
     beat = 0 if u < 0.26 else (1 if u < 0.47 else 2)
     if beat == 0:
         patches = sorted((ROOT / "port/patches").glob("*.patch"))
-        d.text((60, 300), "port/patches/  ·  applied to upstream libiec61850 6e265c5", font=F["small"], fill=GREY)
+        d.text((60, 290), "port/patches/  ·  applied to upstream libiec61850 6e265c5", font=F["small"], fill=GREY)
         for i, p in enumerate(patches):
             a = seg(u, 0.04 + i * 0.04, 0.07 + i * 0.04)
-            d.text((60, 370 + i * 80), p.name.replace(".patch", ""), font=M["mid"], fill=mix(TEXT, a))
+            d.text((60, 370 + i * 85), p.name.replace(".patch", ""), font=M["mid"], fill=mix(TEXT, a))
         d.text((60, 740), "The BSD HAL covers QNX 8.0; the rest are build fixes and one protocol fix.", font=F["small"],
                fill=GREY)
     elif beat == 1:
-        raw = (CAP / "port/exchange.log").read_text()
-        sv = raw.split("=== sv_sub")[1].split("===")[0]
-        gs = raw.split("=== goose_sub")[1]
-        n_sv = raw.count("Received SV message")
-        n_go = gs.count("message is valid")
-        sv_msgs = re.findall(r"svID=\((\w+)\)\s+smpCnt: (\d+)\s+confRev: \d+\s+DATA\[0\]: ([\d.]+)", sv)
-        go_msgs = re.findall(r"stNum: (\d+) sqNum: (\d+)", gs)
         v = (u - 0.26) / 0.21
         left = [("$ SOCK=/pb ./r_sv_sub", TEXT)]
-        for k, (sid, cnt, val) in enumerate(sv_msgs[:6]):
-            if v > 0.10 + k * 0.08:
+        for k, (sid, cnt, val) in enumerate(sv_msgs[:5]):
+            if v > 0.08 + k * 0.10:
                 left.append((f"{sid}  smpCnt {cnt:>2}  {float(val):9.2f}", BLUE))
         right = [("$ SOCK=/pb ./r_goose_sub", TEXT)]
-        for k, (st, sq) in enumerate(go_msgs[:6]):
-            if v > 0.10 + k * 0.08:
+        for k, (st, sq) in enumerate(go_msgs[:5]):
+            if v > 0.08 + k * 0.10:
                 right.append((f"stNum {st} sqNum {sq}  valid", GREEN))
-        term(d, (60, 290, 930, 680), "relay-qnx  ·  R-SV subscriber", left)
-        term(d, (990, 290, 1860, 680), "relay-qnx  ·  R-GOOSE subscriber", right)
+        term(d, (60, 290, 930, 720), "relay-qnx  ·  R-SV subscriber", left)
+        term(d, (990, 290, 1860, 720), "relay-qnx  ·  R-GOOSE subscriber", right)
         if v > 0.5:
-            d.text((60, 720), f"Received on QNX: {n_sv} R-SV messages (two svIDs) and {n_go} R-GOOSE events, "
-                   "all valid.", font=F["small"], fill=GREEN)
-            d.text((60, 780), "Process-bus stack of the stand, 5 s per pair, upstream example programs.", font=F["small"],
+            d.text((60, 750), f"Received on QNX: {n_sv} R-SV messages (two svIDs) and {n_go} R-GOOSE events, all valid.",
+                   font=F["small"], fill=GREEN)
+            d.text((60, 805), "Process-bus stack of the stand, 5 s per pair, upstream example programs.", font=F["small"],
                    fill=GREY)
     else:
         v = (u - 0.47) / 0.53
         a = seg(v, 0.0, 0.12)
-        box(d, (60, 290, 1000, 880), "", outline=GREEN, a=a)
-        d.text((90, 312), "An upstream bug, also on Linux", font=F["h2"], fill=mix(TEXT, a))
-        body = ("The encoder writes the APDU length including the length field itself. The parser did not subtract "
-                "it, so every message was rejected: “ASDU length too large”.")
+        box(d, (60, 290, 1000, 800), "", outline=GREEN, a=a)
+        d.text((90, 306), "An upstream bug, also on Linux", font=F["h2"], fill=mix(TEXT, a))
+        body = ("The encoder counts the length field itself in the APDU length. The parser did not, so every "
+                "message was rejected.")
         for i, line in enumerate(wrap(d, body, F["small"], 880)):
-            d.text((90, 392 + i * 48), line, font=F["small"], fill=mix(GREY, a))
+            d.text((90, 384 + i * 54), line, font=F["small"], fill=mix(GREY, a))
         for i, txt in enumerate(["+ if (asduLength < 2) goto exit_error;", "+ asduLength -= 2;"]):
             if v > 0.20 + i * 0.1:
-                d.text((90, 640 + i * 56), txt, font=M["mid"], fill=GREEN)
-        d.text((90, 790), "port/patches/0004-R-SESSION-the-APDU-length-…", font=F["tiny"], fill=GREY)
+                d.text((90, 590 + i * 52), txt, font=M["term"], fill=GREEN)
+        d.text((90, 700), "error was: “ASDU length too large”", font=F["tiny"], fill=GREY)
+        d.text((90, 744), "port/patches/0004-R-SESSION-the-APDU-length-…", font=F["tiny"], fill=GREY)
         b = seg(v, 0.50, 0.58)
-        box(d, (1040, 290, 1860, 880), "", outline=AMBER, a=b)
-        d.text((1070, 312), "Upstream pull request", font=F["h2"], fill=mix(TEXT, b))
-        d.text((1070, 430), Ctx.pr_status.upper(), font=F["huge"], fill=mix(AMBER, b))
-        d.text((1070, 540), Ctx.pr_note, font=F["body"], fill=mix(TEXT, b))
-        d.text((1070, 640), "Port branch (published):", font=F["small"], fill=mix(GREY, b))
-        d.text((1070, 690), "dmrvcodes/libiec61850", font=M["mid"], fill=mix(TEXT, b))
-        d.text((1070, 740), "branch qnx-8-port", font=M["mid"], fill=mix(TEXT, b))
-        d.text((1070, 810), "Draft ready: port/UPSTREAM_PR.md", font=F["tiny"], fill=mix(GREY, b))
+        box(d, (1040, 290, 1860, 800), "", outline=AMBER, a=b)
+        d.text((1070, 306), "Upstream pull request", font=F["h2"], fill=mix(TEXT, b))
+        d.text((1070, 400), Ctx.pr_status.upper(), font=F["huge"], fill=mix(AMBER, b))
+        d.text((1070, 505), Ctx.pr_note, font=F["body"], fill=mix(TEXT, b))
+        d.text((1070, 575), "Port branch (published):", font=F["small"], fill=mix(GREY, b))
+        d.text((1070, 622), "dmrvcodes/libiec61850", font=M["mid"], fill=mix(TEXT, b))
+        d.text((1070, 674), "branch qnx-8-port", font=M["mid"], fill=mix(TEXT, b))
+        d.text((1070, 736), "Draft: port/UPSTREAM_PR.md", font=F["tiny"], fill=mix(GREY, b))
+        ev = seg(v, 0.30, 0.40)
+        d.text((60, 830), f"Run on QNX: {n_sv} R-SV messages · {n_go} R-GOOSE events, all valid", font=F["small"],
+               fill=mix(GREEN, ev))
     footer(d, note="Raw layer-2 on QNX hardware is unverified; the stand carries R-SV / R-GOOSE over UDP.")
     return im
 
@@ -400,38 +405,43 @@ def scene_mmsd(t, dur):
     new = re.search(r"mmsd as PID (\d+)", rd("mmsd-killed.txt")).group(1)
     summary = (MMSD / "summary.txt").read_text()
     n = re.search(r"faults injected (\d+), trips measured (\d+), missed (\d+)", summary)
+    faults, trips, missed = int(n.group(1)), int(n.group(2)), int(n.group(3))
     mx = int(re.search(r"max (\d+)", summary).group(1))
-    set1 = rd("mmsd-client-valid.txt").split(" = ")[1]
-    set2 = rd("mmsd-client-after-restart.txt").split(" = ")[1]
+    set1 = rd("mmsd-client-valid.txt").split(" = ")[1].replace(" ", "\u00a0")
+    set2 = rd("mmsd-client-after-restart.txt").split(" = ")[1].replace(" ", "\u00a0")
     im, d = base("Stop the management service")
     cards = [
         ("1  Running", GREEN, [("protd  (protection)", protd, TEXT), ("mmsd  (management)", mmsd, TEXT)],
-         f"setting change accepted: {set1}"),
+         f"setting accepted: {set1}"),
         ("2  kill -9 mmsd", RED, [("protd  (protection)", protd, TEXT), ("mmsd  (management)", mmsd, RED)],
          "sent during the fault series"),
         ("3  SLM restarts it", GREEN, [("protd: same PID", protd, GREEN), ("mmsd: new PID", new, GREEN)],
-         f"setting change accepted again: {set2}"),
-        ("4  Result", BLUE, [(f"{n.group(1)} faults", "", TEXT), (f"{n.group(2)} trips", "", GREEN),
-                             (f"{n.group(3)} missed", "", TEXT)], f"longest trip {mx} µs"),
+         f"setting accepted again: {set2}"),
+        ("4  Result", BLUE, [(f"{faults:,} faults", "", TEXT), (f"{trips:,} trips", "", GREEN),
+                             (f"{missed} missed", "", TEXT)], f"longest trip {mx} µs"),
     ]
+    marks = [0.05, 0.20, 0.36, 0.62]
     for i, (title, col, rows, foot) in enumerate(cards):
-        a = seg(u, [0.05, 0.20, 0.36, 0.62][i], [0.05, 0.20, 0.36, 0.62][i] + 0.06)
+        a = seg(u, marks[i], marks[i] + 0.06)
         x = 60 + i * 450
-        box(d, (x, 130, x + 420, 760), "", outline=col, a=a)
-        d.text((x + 24, 150), title, font=F["small"], fill=mix(col, a))
-        y = 240
+        box(d, (x, 120, x + 420, 620), "", outline=col, a=a)
+        d.text((x + 24, 136), title, font=F["small"], fill=mix(col, a))
+        y = 215
         for label, val, vcol in rows:
             if val:
                 d.text((x + 24, y), label, font=F["tiny"], fill=mix(GREY, a))
-                d.text((x + 24, y + 44), val, font=M["mid"], fill=mix(vcol, a))
-                y += 140
+                d.text((x + 24, y + 46), val, font=M["mid"], fill=mix(vcol, a))
+                y += 130
             else:
                 d.text((x + 24, y), label, font=F["h2"], fill=mix(vcol, a))
                 y += 100
         for k, line in enumerate(wrap(d, foot, F["tiny"], 375)):
-            d.text((x + 24, 650 + k * 40), line, font=F["tiny"], fill=mix(GREY, a))
-    if u > 0.55:
-        d.text((60, 800), "SLM log: " + rd("slm.out").split(": ", 1)[1], font=F["tiny"], fill=mix(GREY, seg(u, 0.55, 0.62)))
+            d.text((x + 24, 515 + k * 40), line, font=F["tiny"], fill=mix(GREY, a))
+    if u > 0.40:
+        d.text((60, 650), "SLM log: " + rd("slm.out").split(": ", 1)[1], font=F["tiny"], fill=mix(GREY, seg(u, 0.40, 0.46)))
+    r = seg(u, 0.66, 0.72)
+    d.text((60, 730), f"Result: {trips:,} of {faults:,} faults tripped, {missed} missed, longest {mx} µs",
+           font=F["h2"], fill=mix(GREEN, r))
     footer(d, mode="Management service stopped", build=True,
            note="SLM started manually with a temporary test configuration; not set up at boot.")
     return im
@@ -528,8 +538,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     Ctx.pr_status = a.pr_status.capitalize()
     Ctx.pr_note = "not submitted yet" if a.pr_status == "prepared" else (a.pr_url or "submitted")
-    head = sh("git", "-C", str(ROOT), "rev-parse", "--short", "HEAD")
-    Ctx.build = f"build {head} · protd sha256 bb01f881 · mu_sim sha256 942d9ce5"
+    # the binaries shown were built from this revision (later commits may differ in protd.c)
+    Ctx.build = f"built from {BUILD_REV} · protd bb01f881 · mu_sim 942d9ce5 (sha256)"
     texts = narration()
     assert len(texts) == len(SCENES), (len(texts), len(SCENES))
     (out / "narration.txt").write_text("\n\n".join(texts) + "\n")
