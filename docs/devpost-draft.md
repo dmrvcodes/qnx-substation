@@ -33,7 +33,7 @@ The first load test showed that a busy real-time thread between the process-bus 
 
 We do not claim certification, field validation, or deployment readiness. Real fault recordings were not available; PROTECT-90 and the feeder scenarios are simulations. The station-bus flood was tested; termination of the station `io-sock` instance has not been exercised. SLM is manually started for the recovery test and is not configured to start at boot on the current AMI.
 
-An earlier [pre-fix QNX long run](https://github.com/dmrvcodes/qnx-substation/blob/main/results/qnx-long-run-20261212.md) has 999,999 complete outcomes, four trips above 3 ms, and a 5.814 ms maximum. The last CSV row is incomplete. It is a separate experiment from the post-fix 30,000-fault verification above; the shorter verification cannot establish a million-fault tail bound.
+An earlier [pre-fix QNX long run](https://github.com/dmrvcodes/qnx-substation/blob/main/results/qnx-long-run-20261212.md) has 999,999 complete outcomes, four trips above 3 ms, and a 5.814 ms maximum. The last CSV row is incomplete. It is a separate experiment from the post-fix 30,000-fault verification above; the shorter verification cannot establish a million-fault tail bound. A one-hour QNX run on 2026-12-15 (68,400 faults, 0 missed, maximum 1,140 µs) did not reproduce multi-millisecond sender pauses, which appeared only while a system tracer was attached; the cause of the 5.8 ms outliers is still not established ([report](https://github.com/dmrvcodes/qnx-substation/blob/main/results/qnx-60min-verification.md)).
 
 ### Links
 
