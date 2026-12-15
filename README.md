@@ -7,7 +7,7 @@ Work in progress for the QNX Global Hackathon (category: Open-Source Contributio
 The [problem and test rationale](docs/why-this-matters.md) cites CIGRE sources and distinguishes the simulated operator persona from field evidence.
 
 The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,020-fault runs and the station-bus flood experiment. A [standalone dashboard](dashboard/index.html) is generated from the collected CSVs with `python3 dashboard/build.py results/raw/hog-qnx-30k results/raw/hog-lin-30k`.
-The [archived pre-fix long run](results/qnx-long-run-20261212.md) has an unresolved count discrepancy and a 5.814 ms maximum; the supported post-fix QNX verification covers 30,000 faults.
+The [archived pre-fix long run](results/qnx-long-run-20261212.md) has 999,999 complete outcomes, four trips above 3 ms, and a 5.814 ms maximum; the supported post-fix QNX verification covers 30,000 faults.
 The [demo scenario and script](docs/demo-script.md) lists the planned scenes, narration, and the measurements to show.
 
 ## Status
