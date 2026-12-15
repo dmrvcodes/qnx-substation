@@ -57,6 +57,8 @@ typedef struct {
     uint64_t sample_index;
     uint64_t rx_ticks;
     uint64_t step_ticks;
+    uint64_t publish_start_ticks;
+    uint64_t publish_done_ticks;
     uint64_t sent_ticks;
     uint64_t gap_ticks; /* time since the previous sample was picked up */
     uint32_t events;
@@ -104,6 +106,8 @@ typedef struct {
     uint64_t rt_interval;
     uint64_t t1_ticks, t0_ticks;
     uint64_t rx_ticks; /* taken when the packet was picked up, before decryption */
+    uint64_t publish_start_ticks; /* last synchronous GoosePublisher_publish() call */
+    uint64_t publish_done_ticks;
     uint32_t us_mul;   /* ticks -> microseconds, 32.32 fixed point */
 
     int priority;
@@ -144,7 +148,9 @@ static uint64_t ticks_to_us_fast(const protd_t *p, uint64_t dt)
 
 static void publish_state(protd_t *p, uint64_t now)
 {
+    p->publish_start_ticks = plat_ticks();
     GoosePublisher_publish(p->trip_pub, p->trip_ds);
+    p->publish_done_ticks = plat_ticks();
     p->rt_active = true;
     p->rt_interval = p->rt_interval * 2 < p->t0_ticks ? p->rt_interval * 2 : p->t0_ticks;
     p->rt_due = now + p->rt_interval;
@@ -215,6 +221,8 @@ static void step_and_send(protd_t *p, const relay_sample_t *s, uint16_t cnt, uin
         r->sample_index = out.sample_index;
         r->rx_ticks = p->rx_ticks;
         r->step_ticks = step_ticks;
+        r->publish_start_ticks = sent ? p->publish_start_ticks : 0u;
+        r->publish_done_ticks = sent ? p->publish_done_ticks : 0u;
         r->sent_ticks = sent ? sent_ticks : 0u;
         r->gap_ticks = gap_ticks;
         r->events = events;
@@ -599,8 +607,13 @@ static void flush_log(protd_t *p, FILE *csv, uint64_t *written, bool trips_only)
         }
         const uint64_t proc_us = plat_ticks_to_ns(r->step_ticks - r->rx_ticks) / 1000u;
         const long long sent_us = r->sent_ticks ? (long long)(plat_ticks_to_ns(r->sent_ticks - r->rx_ticks) / 1000u) : -1;
-        fprintf(csv, "%llu,%u,0x%x,0x%x,%llu,%lld,%llu,%llu\n", (unsigned long long)r->sample_index, (unsigned)r->smp_cnt,
+        const long long publish_start_us = r->publish_start_ticks
+            ? (long long)(plat_ticks_to_ns(r->publish_start_ticks - r->rx_ticks) / 1000u) : -1;
+        const long long publish_us = r->publish_done_ticks
+            ? (long long)(plat_ticks_to_ns(r->publish_done_ticks - r->publish_start_ticks) / 1000u) : -1;
+        fprintf(csv, "%llu,%u,0x%x,0x%x,%llu,%lld,%lld,%lld,%llu,%llu\n", (unsigned long long)r->sample_index, (unsigned)r->smp_cnt,
                 (unsigned)r->events, (unsigned)r->cause, (unsigned long long)proc_us, sent_us,
+                publish_start_us, publish_us,
                 (unsigned long long)plat_ticks_to_ns(r->rx_ticks),
                 (unsigned long long)(plat_ticks_to_ns(r->gap_ticks) / 1000u));
     }
@@ -659,7 +672,7 @@ static void report_open(report_t *r, const char *path, bool trips_only)
     if (r->csv == NULL) {
         fprintf(stderr, "protd: cannot write %s: %s\n", path, strerror(errno));
     } else {
-        fputs("sample_index,smp_cnt,events,cause,rx_to_step_us,rx_to_sent_us,rx_monotonic_ns,gap_before_us\n", r->csv);
+        fputs("sample_index,smp_cnt,events,cause,rx_to_step_us,rx_to_sent_us,rx_to_publish_start_us,publish_call_us,rx_monotonic_ns,gap_before_us\n", r->csv);
     }
 }
 
