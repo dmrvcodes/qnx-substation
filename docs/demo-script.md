@@ -1,43 +1,80 @@
-# Demo scenario and voiceover script
+# Demo script: the protection must keep working
 
-This is the planned scene list and narration, not a rendered video. The persona is fictional; all numbers below point to tracked result documents. The narration distinguishes simulation and cloud evidence from certification or field validation.
+Target duration: **2:45**, leaving 15 seconds below three minutes. This is a proposed storyboard and English narration, not an existing recording. [Russian version](demo-script-ru.md).
 
-## Scenes
+Introduce the power line and the relay's job before explaining protocols and QNX. Reuse one diagram and reveal technical labels gradually.
 
-| Time | Scene | On screen |
-|---|---|---|
-| 0:00–0:15 | Problem | Fictional utility protection engineer; repeatable checks after relay updates |
-| 0:15–0:35 | Closed loop | QNX merging-unit simulator, process-bus R-SV, protection core, R-GOOSE breaker simulator; separate station and process `io-sock` instances |
-| 0:35–0:55 | Matched baseline | 30,020 QNX and Linux faults on matching AWS instance types; dashboard and latency statistics |
-| 0:55–1:10 | Verification run | 30,000 trips from 30,000 faults, no misses; maximum 1,327 µs; receive-gap anomalies disclosed |
-| 1:10–1:25 | SV loss regression | 0 misses with bounded concealment versus 35 without it, across 600 deterministic events |
-| 1:25–1:45 | Load and isolation | QNX CPU and station-bus flood results, Linux default and IRQ-pinned flood results, with small sample counts stated |
-| 1:45–2:00 | MMS recovery | Valid and invalid settings, `mmsd` `SIGKILL`, SLM restart, unchanged `protd` PID, and fault-series result |
-| 2:00–2:45 | Field day and data | 27/27 model expectations pass on Mac, QNX and Linux; both accelerated 24-hour profiles trip 10/10 faults with no false trip or breaker-failure events; tuning and single holdout results disclosed with domain limits |
-| 2:45–3:00 | Close | GPL-3.0 repository and prepared upstream patch branch; no certification claim |
+## 0:00–0:25 — What needs protecting?
 
-The voiceover is 420 words. At 140 words per minute it runs approximately 3:00; rehearse to these scene boundaries and trim or slow the field-day section to fit. The timings are an edit plan, not a recorded duration.
+**Picture:** Source → breaker → line → building. Label this **Illustration**. Show normal current, then a red short circuit downstream of the breaker. Highlight the trip command and mechanical opening as separate steps.
 
-## Voiceover
+**Narration:**
 
-1. After each relay update, a protection engineer must prove faults trip fast while disturbances remain restrained. CIGRE guidance calls for testing the whole chain. This persona is fictional; no utility study is claimed.
-2. A QNX merging-unit simulator publishes sampled values over the process bus. The relay runs the protection core and sends a GOOSE trip to a breaker simulator. A second io-sock instance isolates the process bus from the station network.
-3. On matched c7g.xlarge hosts, QNX and Linux each recorded 30,020 trips from 30,020 faults. QNX measured 1,042 microseconds at p50, 1,096 at p99.99, and 1,319 maximum. Linux maximum was 1,164. AWS timings include the one-millisecond detection window.
-4. A verification run after the SV-loss fix completed 30,000 faults, 30,000 trips, and zero misses. Maximum fault-to-trip was 1,327 microseconds. Four packet waits exceeded one millisecond; relay processing peaked at 149 microseconds.
-5. In 600 events with one lost SV packet every 400 samples, bounded interpolation missed zero faults. With concealment disabled, it missed 35. This covers one deterministic pattern, not arbitrary bursts.
-6. Under CPU load, QNX delivered 1,140 of 1,140 trips with the process-bus stack above the busy threads. During station-bus flooding, QNX's tail stayed near 1.1 milliseconds. Linux tails grew in two default runs; IRQ pinning reduced one run to 1.056 milliseconds. Samples were limited.
-7. All 27 model expectations pass on Mac, QNX and Linux; this is not hardware-in-the-loop. On the 30% tuning split, default 20 kV settings detected 1,385 of 2,704 simulated 90 kV faults; 984 were missed and 335 were late. The single holdout replay detected 3,186/6,318 simulated 90 kV faults (50.43%), with 824 late (13.04%), 2,308 missed (36.53%), and zero pre-event trips. Since the dataset has no normal events and differs from the 20 kV setting domain, these are cross-domain diagnostics, not compliance evidence; settings stayed frozen. Full results are in [`results/protect90-holdout-REPORT.md`](../results/protect90-holdout-REPORT.md).
-8. The accelerated 24-hour reduced-order model processed 345.6 million samples on each platform. QNX and Linux each tripped all 10 scheduled faults with no false trip edges or breaker failures. This is not a hardware-in-the-loop run; see [`results/field-day/DAY-REPORT.md`](../results/field-day/DAY-REPORT.md).
-9. SLM restarted `mmsd` after `SIGKILL` while `protd` kept its PID; 1,140/1,140 faults tripped with no misses. A valid setting worked before and after restart, and an out-of-range setting was rejected. The settings worker recovered from two observed `MsgReceive` errors by re-registering. See [`results/mmsd-kill-REPORT.md`](../results/mmsd-kill-REPORT.md).
-10. The public GPL-3.0 repository contains the QNX port, protection core, scenarios, measurements, and reproduction steps. The upstream patch is prepared on a public branch. No certification or live-substation validation is claimed.
+> This line supplies electricity to a building. A short circuit suddenly sends too much current through it. A circuit breaker must disconnect the fault. But what tells it to open? A protection relay: it watches the current, detects the fault, and sends the trip command. That is the part we built and tested.
 
-## Source results
+## 0:25–0:50 — What did we build?
 
-- [Matched QNX/Linux benchmark](../results/linux-vs-qnx.txt)
-- [30,000-fault QNX verification and provenance notes](../results/qnx-30k-verification.md)
-- [Sampled-value-loss regression](../relay/protd/test/sv_loss_test.sh)
-- [27-scenario model field day on QNX](../results/field-day/REPORT-qnx-27.md)
-- [Accelerated 24-hour QNX/Linux model profile](../results/field-day/DAY-REPORT.md)
-- [QNX MMS settings and SLM recovery](../results/mmsd-kill-REPORT.md)
-- [PROTECT-90 tuning partition](../results/protect90-tuning-REPORT.md)
-- [PROTECT-90 evaluation protocol and sealed split](../eval/README.md)
+**Picture:** Add the current sensor and relay: **Measure → Decide → Trip**. Transition to the actual bench: **QNX simulator → QNX relay → simulated breaker**. Keep **Simulated power system · QNX 8.0 on AWS** visible.
+
+**Narration:**
+
+> Our test bench creates the current measurements in software. A relay running on QNX reads them and sends a trip back to a simulated breaker. Opening that breaker changes the simulated current, closing the loop. We can repeat a fault safely and measure how long the trip takes.
+
+## 0:50–1:10 — Follow one fault
+
+**Picture:** Actual QNX target output and a fault/trip event from the same capture. Keep the simple diagram beside it. Label slow replay **Slowed for explanation**. The measurement arrow ends at **Trip received**, before mechanical opening.
+
+**Narration:**
+
+> Here is the relay running on QNX. Watch the sequence: the fault starts, the relay sends a trip, and the simulated breaker opens. The timer measures from fault inception to receipt of the trip command. The breaker's mechanical opening time is a separate part of the sequence.
+
+## 1:10–1:50 — Crash the management service
+
+**Picture:** Add a branch labelled **Management: read status / change settings**. Reveal `mmsd` and `protd`. Show their PIDs, the actual termination of `mmsd`, and SLM restarting it with a new PID while `protd` retains its PID. Show fault outcomes from that same run. If reviewing saved artifacts, label them **Recorded test results**.
+
+**Narration:**
+
+> There is also a management service for reading status and changing settings. What happens if that service crashes during a fault series? We terminate it deliberately. QNX's service manager restarts it, while the separate protection process stays alive. In the recorded recovery test, all 1,140 faults produced a trip. This is why we separate management from protection and test the failure directly.
+
+## 1:50–2:15 — Explain how QNX is used
+
+**Picture:** Reveal `R-SV` on incoming measurements, `R-GOOSE` on the trip, separate process/station `io-sock` instances, and `MsgSend` on the settings path. Briefly show the corresponding repository files.
+
+**Narration:**
+
+> Underneath the diagram are IEC 61850 measurements and trip messages. We ported libiec61850 to QNX 8.0, separated the process and station network stacks, and used QNX message passing for settings. The protection process runs at a fixed priority on a dedicated CPU core. These are concrete design choices that the repository lets you inspect and reproduce.
+
+## 2:15–2:45 — Evidence and the contribution
+
+**Picture:** Three result cards, each with its report path:
+
+- **30,000 faults → 30,000 trips** — `results/qnx-30k-verification.md`
+- **Maximum fault-to-trip: 1.327 ms in that run** — same report
+- **27/27 model scenarios on QNX and Linux** — expanded field-day reports
+
+End on the public repository, QNX port, build/run instructions, and tests. Keep **Simulation and cloud measurements** visible.
+
+**Narration:**
+
+> In a separate QNX run, all 30,000 faults produced a trip; the longest measured time was 1.327 milliseconds. The model suite also passes 27 scenarios on QNX and Linux. Those scenario passes do not establish a universal three-millisecond limit. This is a simulation and cloud test bench. Our contribution is the open-source QNX port, the working relay loop, and repeatable tests you can run yourself.
+
+## Production notes
+
+- Use actual target output for the working demonstration. Result cards alone do not demonstrate execution on QNX.
+- A new capture must use its own measured results. The 1,140-fault recovery result and 30,000-fault timing result belong to different runs.
+- The recovery report supports the `mmsd` crash. Termination of station `io-sock` has not been tested.
+- The simplified diagram and sequence highlights are proposed visuals, not existing dashboard features.
+- Reveal protocol names after showing what travels along each arrow. Highlight one terminal event at a time.
+- Rehearse against the capture: the scene durations are a plan, not a measured narration duration.
+- Detailed Linux comparisons and external dataset results remain in the repository. Do not imply that the model suite establishes field validation or that QNX always outperforms Linux.
+
+## Evidence and reproduction
+
+- [QNX recovery test: artifacts and reproduction command](../results/mmsd-kill-REPORT.md)
+- [30,000-fault QNX verification and provenance](../results/qnx-30k-verification.md)
+- [Expanded QNX scenarios](../results/field-day/REPORT-qnx-27.md)
+- [Expanded Linux scenarios](../results/field-day/REPORT-linux-27.md)
+- [QNX/Linux timing experiments and limitations](../results/linux-vs-qnx.txt)
+- [Accelerated feeder profile](../results/field-day/DAY-REPORT.md)
+- [External simulated-fault evaluation](../results/protect90-holdout-REPORT.md)
+- [QNX port](../port/README.md)

@@ -26,12 +26,14 @@ The first load test showed that a busy real-time thread between the process-bus 
 
 - A 30,000-fault QNX verification run produced 30,000 trips with no misses; the maximum fault-to-trip measurement was 1,327 µs.
 - The matched QNX/Linux comparison contains 30,020 faults per platform. Its latency distributions and the station-bus flood results are recorded with sample counts and provenance limits.
-- All 23 deterministic feeder scenarios pass on QNX and Linux ARM64. The feeder is a reduced-order model, not a transient network solver or hardware-in-the-loop system.
+- All 27 deterministic feeder scenarios pass on QNX and Linux ARM64. The feeder is a reduced-order model, not a transient network solver or hardware-in-the-loop system. Some modeled trip latencies exceed the 3 ms target.
 - Both platforms completed the accelerated 24-hour profile: 345.6 million samples each, 10 of 10 scheduled faults tripped, zero false trip edges, and zero breaker failures. See the [profile report](https://github.com/dmrvcodes/qnx-substation/blob/main/results/field-day/DAY-REPORT.md).
 - In a QNX MMS/SLM recovery test, 1,140 of 1,140 faults tripped with no misses while SLM restarted `mmsd` after `SIGKILL`; the separate `protd` PID stayed alive. Valid settings were accepted before and after the restart, and an out-of-range setting was rejected. The [test report](https://github.com/dmrvcodes/qnx-substation/blob/main/results/mmsd-kill-REPORT.md) records two transient `MsgReceive` errors handled by the IPC worker's re-registration logic.
 - The one-time PROTECT-90 holdout replay detected 3,186 of 6,318 simulated 90 kV fault episodes; 824 were late, 2,308 were missed, and zero tripped before the labeled event. The replay uses default 20 kV settings and fault-only data, so it is a cross-domain diagnostic, not a selectivity or compliance result.
 
 We do not claim certification, field validation, or deployment readiness. Real fault recordings were not available; PROTECT-90 and the feeder scenarios are simulations. The station-bus flood was tested; termination of the station `io-sock` instance has not been exercised. SLM is manually started for the recovery test and is not configured to start at boot on the current AMI.
+
+An earlier [pre-fix QNX long run](https://github.com/dmrvcodes/qnx-substation/blob/main/results/qnx-long-run-20261212.md) has 999,999 analyzed outcomes, an unresolved count discrepancy, and a 5.814 ms maximum. It is not the post-fix 30,000-fault verification result above.
 
 ### Links
 
