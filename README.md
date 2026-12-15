@@ -4,6 +4,8 @@ A protection relay for IEC 61850 digital substations, built for QNX OS 8.0. A fe
 
 Work in progress for the QNX Global Hackathon (category: Open-Source Contribution & Ports; the upstream project is [libiec61850](https://github.com/mz-automation/libiec61850)).
 
+Demo video (2:33): https://youtu.be/R1by59DNb74
+
 The [problem and test rationale](docs/why-this-matters.md) cites CIGRE sources and distinguishes the simulated operator persona from field evidence.
 
 The [QNX versus Linux comparison](results/linux-vs-qnx.txt) records matched 30,020-fault runs and the station-bus flood experiment. A [standalone dashboard](dashboard/index.html) is generated from the collected CSVs with `python3 dashboard/build.py results/raw/hog-qnx-30k results/raw/hog-lin-30k`.

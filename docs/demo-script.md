@@ -1,6 +1,6 @@
 # Demo script: the protection must keep working
 
-Target duration: **2:50**, leaving 10 seconds below three minutes. This is a proposed storyboard and English narration, not an existing recording. [Russian version](demo-script-ru.md). The capture checklist is at the end.
+Target duration: **2:50**, leaving 10 seconds below three minutes. This is a proposed storyboard and English narration, not an existing recording. The capture checklist is at the end.
 
 Introduce the power line and the relay's job before explaining protocols and QNX. Reuse one diagram and reveal technical labels gradually. Every capture carries a mode caption (**Normal operation**, **Station-network flood**, **Management service stopped**) and the build ID in a corner.
 
@@ -87,7 +87,7 @@ Do the preparation before starting any machine, then record in one session. Do n
 
 **Before starting the stand**
 
-1. Decide the build to show. The working tree currently has uncommitted changes (`relay/protd/protd.c`, this script and its Russian version); commit or discard them first, so that `git rev-parse HEAD` and the binaries on screen match. Write the ID on a card for the corner.
+1. Decide the build to show. The working tree currently has uncommitted changes (`relay/protd/protd.c` and this script); commit or discard them first, so that `git rev-parse HEAD` and the binaries on screen match. Write the ID on a card for the corner.
 2. Record, for the binaries used: source revision, build command, and SHA-256 of `protd` and `mu_sim` (computed on `ws`, where they are built). The capture is only citable with these.
 3. Prepare the terminal layout: three panes (mu-qnx, relay-qnx, ws) and a clean prompt; large font; no secrets or account IDs on screen (check the prompt, the SSH config and the AWS CLI output).
 4. Check the state of the upstream PR and write the literal status for the port scene.

@@ -38,6 +38,7 @@ An earlier [pre-fix QNX long run](https://github.com/dmrvcodes/qnx-substation/bl
 ### Links
 
 - Repository: https://github.com/dmrvcodes/qnx-substation
+- Demo video (YouTube, 2:33): https://youtu.be/R1by59DNb74
 - Planned demo scenes and narration: [docs/demo-script.md](https://github.com/dmrvcodes/qnx-substation/blob/main/docs/demo-script.md)
 - QNX/Linux comparison: [results/linux-vs-qnx.txt](https://github.com/dmrvcodes/qnx-substation/blob/main/results/linux-vs-qnx.txt)
 - Field-day scenario reports: [results/field-day](https://github.com/dmrvcodes/qnx-substation/tree/main/results/field-day)
